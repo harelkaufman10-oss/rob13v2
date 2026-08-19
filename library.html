@@ -1,0 +1,3093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self';">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <title>rob13 My Library</title>
+  <style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #0b0d11;
+  color: #e9f7ff;
+  overflow-x: hidden;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+body::before {
+  background: radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.2), transparent 24%),
+              radial-gradient(circle at 80% 15%, rgba(168, 85, 247, 0.18), transparent 20%);
+}
+
+body::after {
+  background: radial-gradient(circle at 25% 80%, rgba(0, 240, 255, 0.12), transparent 28%),
+              radial-gradient(circle at 72% 70%, rgba(168, 85, 247, 0.1), transparent 22%);
+}
+
+.page-shell {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+
+.background-orbs {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.8;
+}
+
+.orb--cyan {
+  width: 260px;
+  height: 260px;
+  top: 8%;
+  left: -5%;
+  background: rgba(0, 240, 255, 0.18);
+}
+
+.orb--purple {
+  width: 320px;
+  height: 320px;
+  bottom: 5%;
+  right: -6%;
+  background: rgba(168, 85, 247, 0.16);
+}
+
+.brand-header,
+.top-nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 100%;
+  max-width: 1120px;
+  padding: 0 1rem;
+}
+
+.brand-header {
+  top: 24px;
+  text-align: center;
+}
+
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  top: 24px;
+  gap: 1rem;
+}
+
+.brand-logo,
+.top-nav .brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.09em;
+  font-size: clamp(2rem, 3vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: #f7fbff;
+}
+
+.logo-letter {
+  display: inline-block;
+  font-size: inherit;
+  line-height: 1;
+}
+
+.brand-logo__o {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1em;
+  height: 1.1em;
+  font-size: inherit;
+  color: #00f0ff;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.65);
+}
+
+.brand-logo__o::before,
+.brand-logo__o::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 2.3em;
+  height: 2px;
+  background: #00f0ff;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.85), 0 0 32px rgba(0, 240, 255, 0.18);
+}
+
+.brand-logo__o::before {
+  top: 38%;
+}
+
+.brand-logo__o::after {
+  top: 62%;
+}
+
+.card-panel {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  z-index: 1;
+}
+
+.login-card,
+.profile-card,
+.welcome-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+  padding: 2.2rem;
+  backdrop-filter: blur(18px);
+  position: relative;
+  overflow: hidden;
+  animation: slideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-card::before,
+.profile-card::before,
+.welcome-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 60%);
+  pointer-events: none;
+}
+
+.card-intro,
+.login-card__intro,
+.profile-card .card-intro {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 1.6rem;
+}
+
+.card-intro h1,
+.login-card__intro h1,
+.profile-card .card-intro h1 {
+  font-size: clamp(2rem, 2.3vw, 2.4rem);
+  margin-bottom: 0.65rem;
+  color: #f6fbff;
+}
+
+.card-intro p,
+.login-card__intro p,
+.profile-card .card-intro p {
+  max-width: 28rem;
+  color: #cad6ea;
+  line-height: 1.75;
+}
+
+.social-actions {
+  display: grid;
+  gap: 0.95rem;
+  margin-top: 1rem;
+  margin-bottom: 1.25rem;
+  position: relative;
+  z-index: 1;
+}
+
+.social-button {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4faff;
+  font-size: 0.98rem;
+  cursor: pointer;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+}
+
+.social-button:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 18px 40px rgba(0, 240, 255, 0.16);
+  border-color: rgba(0, 240, 255, 0.28);
+  background: rgba(0, 240, 255, 0.08);
+}
+
+.social-button:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.social-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  display: block;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: rgba(233, 244, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  font-size: 0.78rem;
+  margin: 1.2rem 0;
+  position: relative;
+  z-index: 1;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.login-form,
+.profile-form,
+.story-form {
+  display: grid;
+  gap: 1.1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.login-form label,
+.profile-form label,
+.story-form label {
+  color: #b1c8e2;
+  font-size: 0.88rem;
+}
+
+.login-form input,
+.profile-form input,
+.story-form input,
+.login-form select,
+.profile-form select,
+.story-form select,
+.profile-form textarea,
+.story-form textarea {
+  width: 100%;
+  padding: 1rem 1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f8fbff;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.login-form select,
+.profile-form select,
+.story-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #00f0ff 50%), linear-gradient(135deg, #00f0ff 50%, transparent 50%);
+  background-position: calc(100% - 22px) calc(1rem + 2px), calc(100% - 16px) calc(1rem + 2px);
+  background-size: 8px 8px;
+  background-repeat: no-repeat;
+  padding-right: 3rem;
+}
+
+.login-form select option,
+.profile-form select option,
+.story-form select option {
+  background: #101820;
+  color: #f8fbff;
+}
+
+/* input-with-toggle: make room for a button inside the input field */
+.input-with-toggle {
+  position: relative;
+}
+
+.input-with-toggle input {
+  padding-right: 3rem; /* room for the eye button */
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.password-toggle:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #00f0ff;
+  transform: translateY(-50%) scale(1.02);
+}
+
+.password-toggle:active {
+  transform: translateY(-50%) scale(0.98);
+}
+
+.password-toggle svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  display: block;
+}
+
+.profile-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.login-form input::placeholder,
+.profile-form input::placeholder,
+.profile-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.login-form input:focus,
+.profile-form input:focus,
+.profile-form textarea:focus {
+  border-color: rgba(0, 240, 255, 0.55);
+  box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.08);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.form-row,
+.home-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.field-block {
+  width: 100%;
+}
+
+.checkbox-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.92rem;
+  color: #d4e2f5;
+  cursor: pointer;
+}
+
+.checkbox-wrap input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #00f0ff;
+}
+
+.forgot-link,
+.aux-link {
+  color: #a8d7ff;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.forgot-link:hover,
+.aux-link:hover {
+  color: #ffffff;
+}
+
+.sign-in-button,
+.cta-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 1rem 1rem;
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #00f0ff 0%, #a855f7 100%);
+  color: #07101b;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 18px 36px rgba(0, 240, 255, 0.18);
+}
+
+.sign-in-button:hover,
+.cta-button:hover,
+.secondary-button:hover {
+  transform: translateY(-1px) scale(1.01);
+  filter: brightness(1.05);
+}
+
+.sign-in-button:active,
+.cta-button:active,
+.secondary-button:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.sign-in-button .spinner,
+.cta-button .spinner {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-top-color: #ffffff;
+  opacity: 0;
+  transform: scale(0.85);
+  animation: spin 0.9s linear infinite;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sign-in-button.loading .button-text,
+.cta-button.loading .button-text {
+  opacity: 0;
+}
+
+.sign-in-button.loading .spinner,
+.cta-button.loading .spinner {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.button-text {
+  transition: opacity 0.2s ease;
+}
+
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.95rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e9f7ff;
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.secondary-button:hover {
+  border-color: rgba(0, 240, 255, 0.28);
+  box-shadow: 0 14px 30px rgba(0, 240, 255, 0.08);
+}
+
+.upload-zone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 1.6rem 1rem;
+  border-radius: 18px;
+  border: 2px dashed rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  text-align: center;
+  color: #c7e4ff;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.upload-zone:hover,
+.upload-zone.drag-over {
+  border-color: rgba(0, 240, 255, 0.45);
+  background: rgba(0, 240, 255, 0.06);
+  box-shadow: 0 0 0 6px rgba(0, 240, 255, 0.05);
+  transform: translateY(-1px);
+}
+
+.upload-zone p {
+  margin: 0.35rem 0 0;
+  color: #d6ecff;
+  font-size: 0.94rem;
+}
+
+.cover-preview {
+  width: 100%;
+  margin-top: 1rem;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cover-preview img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.cover-placeholder {
+  padding: 1.6rem 1rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.signup-text,
+.profile-bottom-text {
+  text-align: center;
+  margin-top: 1.45rem;
+  color: #b8d0ec;
+  font-size: 0.95rem;
+  position: relative;
+  z-index: 1;
+}
+
+.field-error {
+  margin: 0.25rem 0 0;
+  color: #ff7f8f;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.field-hint {
+  margin: 0.25rem 0 0;
+  color: #9fcffb;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.success-message {
+  margin: 0.25rem 0 0;
+  color: #8bf7c5;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.input-error {
+  border-color: rgba(255, 120, 120, 0.9) !important;
+  box-shadow: 0 0 0 4px rgba(255, 120, 120, 0.08) !important;
+}
+
+.signup-text a,
+.profile-bottom-text a {
+  color: #00f0ff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.signup-text a:hover,
+.profile-bottom-text a:hover {
+  text-decoration: underline;
+}
+
+.avatar-picker {
+  display: grid;
+  place-items: center;
+  gap: 0.95rem;
+  margin-bottom: 1.1rem;
+}
+
+.avatar-placeholder {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  display: grid;
+  place-items: center;
+  color: #a7dfff;
+  font-size: 0.95rem;
+  text-align: center;
+  box-shadow: inset 0 0 16px rgba(0, 240, 255, 0.08);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.avatar-placeholder:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 240, 255, 0.46);
+  box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.12), 0 0 20px rgba(0, 240, 255, 0.08);
+}
+
+.toggle-group,
+.genre-grid,
+.status-group {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.toggle-group .toggle-option,
+.status-group .toggle-option {
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #eaf5ff;
+  font-size: 0.96rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  text-align: center;
+}
+
+.toggle-group .toggle-option.active,
+.status-group .toggle-option.active {
+  background: rgba(0, 240, 255, 0.12);
+  border-color: rgba(0, 240, 255, 0.4);
+  box-shadow: 0 10px 30px rgba(0, 240, 255, 0.18);
+}
+
+.genre-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  max-height: 180px; /* scrollable container to avoid clutter */
+  overflow: auto;
+  padding-right: 0.4rem;
+}
+
+/* custom multi-select styles for genres */
+.multi-select {
+  position: relative;
+}
+
+.multi-select-button {
+  width: 100%;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.03);
+  color: #f8fbff;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.multi-select-button:after {
+  content: '\25BC';
+  float: right;
+  opacity: 0.9;
+  transform: translateY(2px);
+}
+
+.multi-select-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-top: 8px;
+  background: rgba(11,13,17,0.98);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.6);
+  max-height: 260px;
+  overflow: auto;
+  z-index: 1200;
+  padding: 0.6rem;
+}
+
+.multi-select-list {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.multi-select-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #eaf5ff;
+}
+
+.multi-select-item:hover {
+  background: rgba(0,240,255,0.03);
+}
+
+.multi-select-item input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #00f0ff;
+}
+
+/* allow the story card to show native select dropdowns downward without clipping */
+.card-panel.no-clip .login-card {
+  overflow: visible;
+}
+
+/* ensure form selects and custom menus appear above content */
+.story-form select,
+.multi-select,
+.multi-select-menu {
+  position: relative;
+  z-index: 4;
+}
+
+.genre-tag {
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e7f4ff;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.genre-tag input[type="checkbox"] {
+  display: none;
+}
+
+.genre-tag.active,
+.genre-tag input[type="checkbox"]:checked + span {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(168, 85, 247, 0.4);
+  box-shadow: 0 14px 30px rgba(168, 85, 247, 0.12);
+  transform: translateY(-1px);
+}
+
+.genre-tag span {
+  display: inline-block;
+}
+
+/* removed custom-select styles: using native select for language to ensure downward open and multiple changes */
+
+.genre-tag:hover {
+  border-color: rgba(0, 240, 255, 0.3);
+}
+
+.home-panel {
+  display: grid;
+  min-height: 100vh;
+  width: 100%;
+  padding: 2rem 1rem 3rem;
+}
+
+.top-nav {
+  background: rgba(10, 12, 17, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  padding: 1rem 1.2rem;
+  backdrop-filter: blur(18px);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  color: #b8d0ec;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.nav-link.active,
+.nav-link:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.user-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.avatar-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 110px;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f5fbff;
+  font-weight: 600;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(0, 240, 255, 0.14);
+  color: #e7fbff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(0, 240, 255, 0.25);
+}
+
+.home-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 6.5rem auto 0;
+  display: grid;
+  gap: 2rem;
+}
+
+.hero-banner {
+  display: grid;
+  gap: 1.4rem;
+  padding: 2.2rem;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.35);
+}
+
+.hero-copy {
+  display: grid;
+  gap: 1rem;
+}
+
+.hero-copy .eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  font-size: 0.8rem;
+  color: #a8d7ff;
+}
+
+.hero-banner h1 {
+  font-size: clamp(2.4rem, 3.2vw, 3.4rem);
+  line-height: 1.05;
+  max-width: 11ch;
+}
+
+.hero-banner p {
+  max-width: 40rem;
+  color: #d0e2f7;
+  line-height: 1.7;
+}
+
+.hero-action {
+  width: fit-content;
+  padding: 1rem 1.5rem;
+}
+
+.dashboard-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.section-label {
+  margin: 0 0 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.78rem;
+  color: #a7c8e9;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2vw, 1.8rem);
+}
+
+.card-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.story-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.author-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.story-card,
+.author-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 1.3rem;
+  display: grid;
+  gap: 1rem;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.story-card:hover,
+.author-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.22);
+  border-color: rgba(0, 240, 255, 0.18);
+}
+
+.story-cover {
+  min-height: 180px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  color: #f4fbff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.cover-blue {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(0, 198, 255, 0.08));
+}
+
+.cover-purple {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(146, 53, 249, 0.08));
+}
+
+.cover-cyan {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.21), rgba(94, 234, 255, 0.08));
+}
+
+.story-content h3,
+.author-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.story-content p,
+.author-card p {
+  margin: 0.45rem 0 0;
+  color: #b8cfe5;
+  font-size: 0.95rem;
+}
+
+.story-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.story-count {
+  color: #a9bfd4;
+  font-size: 0.9rem;
+}
+
+.author-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 240, 255, 0.14);
+  color: #e9f9ff;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.author-card {
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.author-card h3 {
+  margin: 0;
+}
+
+.author-card p {
+  color: #b8cfe5;
+  margin-top: 0.35rem;
+  font-size: 0.92rem;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 980px) {
+  .story-grid,
+  .author-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .top-nav,
+  .home-content {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .top-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .nav-links {
+    justify-content: center;
+  }
+
+  .home-content {
+    margin-top: 5rem;
+  }
+
+  .story-grid,
+  .author-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 540px) {
+  .login-card,
+  .profile-card,
+  .welcome-card,
+  .hero-banner {
+    padding: 1.5rem;
+  }
+
+  .form-row,
+  .home-row,
+  .top-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .forgot-link,
+  .aux-link,
+  .checkbox-wrap {
+    justify-content: flex-start;
+  }
+
+  .brand-logo,
+  .hero-banner h1 {
+    font-size: 2rem;
+  }
+
+  .genre-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   NEW: Tag System (create-story.html + story cards + filters)
+   ============================================================ */
+.tag-picker-block { margin: 0.4rem 0 0.6rem; }
+.tag-picker-header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.tag-count-hint { font-size: 0.82rem; color: #9fcffb; }
+.tag-count-hint.limit-reached { color: #ffb4b4; }
+.selected-tags-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; min-height: 2.2rem; }
+.selected-tag-chip {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.7rem; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(0,240,255,0.16), rgba(168,85,247,0.14));
+  border: 1px solid rgba(0,240,255,0.3); color: #eafcff; font-size: 0.85rem; font-weight: 600;
+}
+.selected-tag-chip button {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,0.14); font-size: 0.7rem; line-height: 1;
+}
+.selected-tag-chip button:hover { background: rgba(255,90,90,0.5); }
+.available-tags-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pickable-tag {
+  cursor: pointer; padding: 0.35rem 0.7rem; border-radius: 999px; font-size: 0.85rem;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: #cfe9ff;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.pickable-tag:hover { border-color: rgba(0,240,255,0.4); transform: translateY(-1px); }
+.pickable-tag.disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.pickable-tag.chosen { display: none; }
+
+.story-tag-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem; }
+.story-tag-badge {
+  font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px;
+  background: rgba(0,240,255,0.1); border: 1px solid rgba(0,240,255,0.22); color: #baf3ff;
+}
+
+/* ============================================================
+   NEW: Search / Filter / Sort bar (home.html)
+   ============================================================ */
+.discovery-bar {
+  display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px; padding: 0.9rem 1rem; margin-bottom: 1.2rem;
+}
+.search-field { position: relative; flex: 1 1 260px; min-width: 200px; }
+.search-field input {
+  width: 100%; padding: 0.6rem 0.9rem 0.6rem 2.1rem; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.25); color: #f0fbff; font-size: 0.92rem;
+}
+.search-field svg { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; opacity: 0.6; }
+.sort-select {
+  padding: 0.55rem 0.8rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(0,0,0,0.25); color: #eafcff; font-size: 0.88rem; cursor: pointer;
+}
+.filter-chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%; }
+.filter-chip {
+  cursor: pointer; padding: 0.32rem 0.7rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: #cfe9ff;
+}
+.filter-chip.active {
+  background: linear-gradient(90deg, rgba(0,240,255,0.22), rgba(168,85,247,0.18));
+  border-color: rgba(0,240,255,0.45); color: #ffffff;
+}
+.no-results { padding: 2rem 1rem; text-align: center; color: #9fcffb; }
+
+/* ============================================================
+   NEW: Gamification / stats (create-user.html)
+   ============================================================ */
+.stats-section { margin-top: 1.6rem; }
+.stats-section h2 { font-size: 1.05rem; margin-bottom: 0.7rem; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; }
+.stat-card {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px;
+  padding: 0.9rem; text-align: center;
+}
+.stat-icon { font-size: 1.5rem; margin-bottom: 0.3rem; }
+.stat-value { font-size: 1.3rem; font-weight: 800; color: #fff; }
+.stat-label { font-size: 0.76rem; color: #9fcffb; margin-top: 0.15rem; }
+.badges-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+.badge-item {
+  display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.7rem; border-radius: 999px;
+  font-size: 0.8rem; background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.28); color: #ecdcff;
+}
+.badge-item.locked { opacity: 0.35; filter: grayscale(1); }
+
+@media (max-width: 700px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* ============================================================
+   NEW: My Library page
+   ============================================================ */
+.library-tabs { display: flex; gap: 0.6rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.library-tab {
+  cursor: pointer; padding: 0.55rem 1rem; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: #cfe9ff;
+}
+.library-tab.active {
+  background: linear-gradient(90deg, rgba(0,240,255,0.18), rgba(168,85,247,0.14)); border-color: rgba(0,240,255,0.4); color: #fff;
+}
+.library-panel { display: none; }
+.library-panel.active { display: block; }
+.continue-card {
+  display: flex; gap: 1rem; align-items: center; background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 0.9rem; margin-bottom: 0.8rem;
+}
+.continue-cover { width: 56px; height: 76px; border-radius: 8px; flex-shrink: 0; background: linear-gradient(145deg, rgba(0,240,255,0.25), rgba(168,85,247,0.25)); display:flex; align-items:center; justify-content:center; font-weight:800; }
+.continue-info { flex: 1; min-width: 0; }
+.continue-info h3 { font-size: 0.98rem; margin-bottom: 0.15rem; }
+.continue-info p { font-size: 0.8rem; color: #9fcffb; margin-bottom: 0.4rem; }
+.progress-bar { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #00f0ff, #a855f7); }
+.empty-state { padding: 2.2rem 1rem; text-align: center; color: #9fcffb; }
+
+/* ============================================================
+   NEW: Reader Mode
+   ============================================================ */
+.reader-shell { max-width: 760px; margin: 5.5rem auto 3rem; padding: 0 1rem; z-index: 2; position: relative; }
+.reader-toolbar {
+  display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;
+  padding: 0.7rem 0.9rem; margin-bottom: 1.2rem; position: sticky; top: 0.8rem; backdrop-filter: blur(10px);
+}
+.toolbar-group { display: flex; gap: 0.4rem; align-items: center; }
+.toolbar-btn {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03); color: #eafcff; cursor: pointer; font-size: 0.95rem;
+}
+.theme-btn.active, .toolbar-btn.active { border-color: rgba(0,240,255,0.5); background: rgba(0,240,255,0.12); }
+.reader-content {
+  font-size: 1.15rem; line-height: 1.9; white-space: pre-wrap; padding: 1.4rem;
+  border-radius: 16px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); min-height: 40vh;
+}
+.reader-shell.theme-light .reader-content { background: #f6f1e6; color: #201c14; }
+.reader-shell.theme-sepia .reader-content { background: #ece0c8; color: #4a3a22; }
+.reader-shell.theme-dark .reader-content { background: rgba(0,0,0,0.35); color: #f6fbff; }
+.chapter-nav { display: flex; justify-content: space-between; gap: 0.8rem; margin-top: 1.2rem; }
+.rating-block { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid rgba(255,255,255,0.08); }
+.stars { display: flex; gap: 0.3rem; font-size: 1.6rem; cursor: pointer; margin: 0.5rem 0; }
+.stars .star { opacity: 0.3; transition: opacity 0.1s; }
+.stars .star.filled { opacity: 1; }
+.review-textarea {
+  width: 100%; min-height: 90px; margin-top: 0.6rem; padding: 0.7rem; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.25); color: #f0fbff; resize: vertical;
+}
+
+/* ============================================================
+   NEW: Shared modal system (Bug Report / How It Works / Characters)
+   ============================================================ */
+.rob13-modal-overlay {
+  position: fixed; inset: 0; background: rgba(4,6,10,0.72); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; z-index: 999; padding: 1rem;
+}
+.rob13-modal-overlay[hidden] { display: none; }
+.rob13-modal {
+  background: #0f1218; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px;
+  max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 1.5rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.rob13-modal h2 { font-size: 1.2rem; margin-bottom: 0.3rem; }
+.rob13-modal p.rob13-modal-sub { color: #9fcffb; font-size: 0.88rem; margin-bottom: 1rem; }
+.rob13-modal-close {
+  float: right; background: none; border: none; color: #cfe9ff; font-size: 1.3rem; cursor: pointer; line-height: 1;
+}
+.rob13-field-label { display: block; font-size: 0.85rem; font-weight: 600; margin: 0.7rem 0 0.3rem; color: #dff2ff; }
+.rob13-modal input[type="text"], .rob13-modal textarea, .rob13-modal select {
+  width: 100%; padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03); color: #f0fbff; font-size: 0.9rem;
+}
+.rob13-modal textarea { min-height: 80px; resize: vertical; }
+.rob13-hiw-step { display: flex; gap: 0.7rem; margin-bottom: 1rem; align-items: flex-start; }
+.rob13-hiw-icon { font-size: 1.4rem; flex-shrink: 0; }
+.rob13-hiw-step h3 { font-size: 0.95rem; margin-bottom: 0.2rem; }
+.rob13-hiw-step p { font-size: 0.85rem; color: #b8d0ec; line-height: 1.5; }
+
+.rob13-fab-group { position: fixed; bottom: 22px; right: 22px; display: flex; flex-direction: column; gap: 0.6rem; z-index: 900; }
+.rob13-fab {
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.14);
+  background: linear-gradient(145deg, rgba(0,240,255,0.18), rgba(168,85,247,0.18));
+  color: #fff; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+}
+.rob13-fab:hover { transform: translateY(-2px); }
+.rob13-info-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px;
+  border-radius: 50%; background: rgba(255,255,255,0.1); color: #cfe9ff; font-size: 0.68rem; font-weight: 700;
+  cursor: pointer; margin-left: 0.35rem; border: 1px solid rgba(255,255,255,0.14);
+}
+
+/* ============================================================
+   NEW: Character profile system (writing-editor.html)
+   ============================================================ */
+.character-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.7rem; margin-top: 1rem; }
+.character-card {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 0.8rem;
+  position: relative;
+}
+.character-card h3 { font-size: 0.95rem; margin-bottom: 0.35rem; }
+.character-card dl { font-size: 0.78rem; color: #b8d0ec; display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.4rem; }
+.character-card dl dt { font-weight: 600; color: #7ea8c9; }
+.character-card .char-notes { margin-top: 0.4rem; font-size: 0.78rem; color: #d7ecff; white-space: pre-wrap; }
+.character-card .char-delete {
+  position: absolute; top: 0.5rem; right: 0.5rem; background: none; border: none; color: #ff9c9c; cursor: pointer; font-size: 0.85rem;
+}
+.rate-limit-banner {
+  background: rgba(255,90,90,0.1); border: 1px solid rgba(255,90,90,0.35); color: #ffcccc;
+  border-radius: 10px; padding: 0.6rem 0.8rem; font-size: 0.83rem; margin-bottom: 0.7rem;
+}
+.rate-limit-banner[hidden] { display: none; }
+
+/* ============================================================
+   NEW: RTL support — targeted overrides for the handful of rules
+   above that use physical left/right and don't auto-flip with dir.
+   Flexbox/grid ordering, text-align:center, and floats already work
+   correctly under dir="rtl" without any override.
+   ============================================================ */
+[dir="rtl"] .multi-select-button { text-align: right; }
+[dir="rtl"] .multi-select-button:after { float: left; }
+
+[dir="rtl"] .input-with-toggle input { padding-right: 1rem; padding-left: 3rem; }
+[dir="rtl"] .password-toggle { right: auto; left: 0.6rem; }
+
+[dir="rtl"] .login-form select,
+[dir="rtl"] .profile-form select,
+[dir="rtl"] .story-form select {
+  background-position: calc(0% + 22px) calc(1rem + 2px), calc(0% + 16px) calc(1rem + 2px);
+  padding-right: 1rem;
+  padding-left: 3rem;
+}
+
+[dir="rtl"] .character-card .char-delete { right: auto; left: 0.5rem; }
+[dir="rtl"] .rob13-modal-close { float: left; }
+[dir="rtl"] .rob13-info-icon { margin-left: 0; margin-right: 0.35rem; }
+
+[dir="rtl"] .search-field svg { left: auto; right: 0.7rem; }
+[dir="rtl"] .search-field input { padding: 0.6rem 2.1rem 0.6rem 0.9rem; }
+
+[dir="rtl"] .status-dot { margin-right: 0; margin-left: 0.35rem; }
+
+/* language switcher dropdown, injected into every nav bar */
+.lang-switcher { position: relative; }
+.lang-switcher-button {
+  display: flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.7rem; border-radius: 10px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: #eafcff;
+  font-size: 0.85rem; cursor: pointer;
+}
+.lang-switcher-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; min-width: 150px; z-index: 50;
+  background: #10141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.35rem;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+}
+[dir="rtl"] .lang-switcher-menu { right: auto; left: 0; }
+.lang-switcher-menu[hidden] { display: none; }
+.lang-switcher-option {
+  display: block; width: 100%; text-align: left; padding: 0.45rem 0.6rem; border-radius: 7px;
+  background: none; border: none; color: #dff2ff; font-size: 0.85rem; cursor: pointer;
+}
+[dir="rtl"] .lang-switcher-option { text-align: right; }
+.lang-switcher-option:hover, .lang-switcher-option.active { background: rgba(0,240,255,0.1); }
+
+
+/* ============================================================
+   NEW: 4-Tag Status Badges (Green/Red automatic, Blue/Yellow manual)
+   ============================================================ */
+.status-badge {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  font-size: 0.74rem; font-weight: 700; padding: 0.22rem 0.6rem; border-radius: 999px;
+  white-space: nowrap;
+}
+.status-green  { background: rgba(74, 222, 128, 0.14); border: 1px solid rgba(74, 222, 128, 0.4); color: #86efac; }
+.status-red    { background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.4); color: #fca5a5; }
+.status-blue   { background: rgba(96, 165, 250, 0.14); border: 1px solid rgba(96, 165, 250, 0.4); color: #93c5fd; }
+.status-yellow { background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.4); color: #fde047; }
+
+.status-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; align-items: center; }
+.status-controls select, .status-controls input[type="date"] {
+  padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03); color: #f0fbff; font-size: 0.82rem;
+}
+.status-error { color: #ffb4b4; font-size: 0.8rem; margin-top: 0.3rem; }
+</style>
+  <script>
+/* rob13-data.js
+   Shared client-side data layer for the rob13 prototype.
+   There is no backend — everything here reads/writes localStorage so state
+   flows consistently between home.html, library.html, reader.html,
+   writing-editor.html, and create-user.html. Loaded via a plain <script src>
+   tag (no bundler in this project), so everything below is attached to the
+   global scope on purpose.
+*/
+
+const ROB13_COVERS = ['cover-blue', 'cover-purple', 'cover-cyan'];
+
+function rob13PickCover(seed) {
+  let hash = 0;
+  const str = String(seed);
+  for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  return ROB13_COVERS[hash % ROB13_COVERS.length];
+}
+
+// ---------- Published stories (real user-generated content, persisted locally) ----------
+function rob13GetPublishedStories() {
+  try { return JSON.parse(localStorage.getItem('rob13_published_stories') || '[]'); }
+  catch (e) { return []; }
+}
+
+function rob13SavePublishedStories(stories) {
+  localStorage.setItem('rob13_published_stories', JSON.stringify(stories));
+}
+
+function rob13AverageRating(story) {
+  if (!story || !story.ratings || !story.ratings.length) return null;
+  const sum = story.ratings.reduce((a, b) => a + b, 0);
+  return Math.round((sum / story.ratings.length) * 10) / 10;
+}
+
+// Adds (or creates) a chapter under a story the current user is writing.
+function rob13PublishChapter({ storyId, title, chapterTitle, chapterContent, genres, tags, author }) {
+  const stories = rob13GetPublishedStories();
+  let story = stories.find(s => s.id === storyId);
+  const today = new Date().toISOString().slice(0, 10);
+  if (!story) {
+    story = {
+      id: storyId, title: title || chapterTitle, author: author || '@username',
+      genres: genres || [], tags: tags || [], cover: rob13PickCover(storyId),
+      reads: 0, ratings: [], chapters: [], createdAt: today, updatedAt: today
+    };
+    stories.push(story);
+  }
+  story.chapters.push({ title: chapterTitle, content: chapterContent, publishedAt: today });
+  story.updatedAt = today;
+  rob13SavePublishedStories(stories);
+  return story;
+}
+
+// ---------- Profile identity (synced across every page's nav bar) ----------
+// ---------- 4-Tag Status System ----------
+// Green/Red are AUTOMATIC, computed from the story's last-updated date.
+// Blue (Completed) and Yellow (Hiatus) are MANUAL choices the author makes,
+// and — while set — override the automatic green/red computation.
+const ROB13_HIATUS_MAX_DAYS_AHEAD = 365; // sanity bound: a return date can't be absurdly far out
+
+// This validation is written as a standalone, single-source-of-truth function
+// specifically so it behaves the same way a server-side validator would if/when
+// this site gets a real backend — every caller (the UI form, and anything else)
+// goes through this exact function rather than duplicating the rules inline.
+// It is currently invoked client-side because there is no real multi-user
+// backend yet (see the honesty note in chat) — everything here still runs
+// in the visitor's own browser and could be bypassed by a determined user
+// editing localStorage directly. Real enforcement requires a server that
+// owns the data, which this prototype doesn't have yet.
+function rob13ValidateHiatusDate(dateStr) {
+  if (!dateStr) return { valid: false, error: 'A return date is required for Hiatus status.' };
+  const date = new Date(dateStr + 'T00:00:00');
+  if (isNaN(date.getTime())) return { valid: false, error: 'That is not a valid date.' };
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (date.getTime() < today.getTime()) {
+    return { valid: false, error: 'The return date must be in the future, not in the past.' };
+  }
+  const maxDate = new Date(today.getTime() + ROB13_HIATUS_MAX_DAYS_AHEAD * 86400000);
+  if (date.getTime() > maxDate.getTime()) {
+    return { valid: false, error: 'That return date is too far in the future (max 1 year out).' };
+  }
+  return { valid: true, date };
+}
+
+function rob13ComputeStoryStatus(story) {
+  if (!story) return null;
+
+  if (story.manualStatus === 'completed') {
+    return { code: 'completed', label: 'Completed', emoji: '🔵', cssClass: 'status-blue' };
+  }
+  if (story.manualStatus === 'hiatus' && story.hiatusReturnDate) {
+    return {
+      code: 'hiatus', label: 'On Hiatus', emoji: '🟡', cssClass: 'status-yellow',
+      returnDate: story.hiatusReturnDate
+    };
+  }
+
+  // Automatic: green if a chapter went up in the last 30 days, red otherwise.
+  // Compared as whole calendar days (not raw ms) so "exactly 30 days ago" is
+  // stable and doesn't flicker between green/red based on time-of-day.
+  const updated = new Date(story.updatedAt || story.createdAt || 0);
+  const updatedMidnight = new Date(updated.getFullYear(), updated.getMonth(), updated.getDate());
+  const todayMidnight = new Date();
+  todayMidnight.setHours(0, 0, 0, 0);
+  const daysSince = Math.round((todayMidnight.getTime() - updatedMidnight.getTime()) / 86400000);
+  if (daysSince <= 30) {
+    return { code: 'active', label: 'Active', emoji: '🟢', cssClass: 'status-green' };
+  }
+  return { code: 'dropped', label: 'Dropped', emoji: '🔴', cssClass: 'status-red' };
+}
+
+// Sets a manual status (or clears it back to automatic with manualStatus=null).
+// Returns { ok: true, story } or { ok: false, error }.
+function rob13SetStoryStatus(storyId, manualStatus, hiatusReturnDate) {
+  if (manualStatus === 'hiatus') {
+    const validation = rob13ValidateHiatusDate(hiatusReturnDate);
+    if (!validation.valid) return { ok: false, error: validation.error };
+  }
+
+  const stories = rob13GetPublishedStories();
+  const story = stories.find(s => s.id === storyId);
+  if (!story) return { ok: false, error: 'Story not found.' };
+
+  story.manualStatus = manualStatus || null;
+  story.hiatusReturnDate = manualStatus === 'hiatus' ? hiatusReturnDate : null;
+  rob13SavePublishedStories(stories);
+  return { ok: true, story };
+}
+
+function rob13StatusBadgeHtml(story) {
+  const status = rob13ComputeStoryStatus(story);
+  if (!status) return '';
+  const dateNote = status.returnDate ? ` — back ${rob13EscapeHtml(status.returnDate)}` : '';
+  return `<span class="status-badge ${status.cssClass}">${status.emoji} ${rob13EscapeHtml(status.label)}${dateNote}</span>`;
+}
+
+function rob13GetProfile() {
+  try {
+    const raw = localStorage.getItem('rob13_profile');
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { username: '@username', status: 'Active Author' };
+}
+
+function rob13SaveProfile(profile) {
+  localStorage.setItem('rob13_profile', JSON.stringify(profile));
+}
+
+// Fills in any element with [data-rob13-username] / [data-rob13-status] on the page.
+function rob13SyncProfileIntoNav() {
+  const profile = rob13GetProfile();
+  document.querySelectorAll('[data-rob13-username]').forEach(el => { el.textContent = profile.username; });
+  document.querySelectorAll('[data-rob13-status]').forEach(el => { el.textContent = profile.status || 'Reader'; });
+}
+
+// ---------- Comment moderation (reader.html reviews) ----------
+// Small representative blocklist — a production system would use a proper,
+// regularly-maintained moderation service/word list, not a hardcoded array.
+const ROB13_BANNED_WORDS = [
+  'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'cunt', 'dick', 'pussy', 'whore', 'slut',
+  'זונה', 'מניאק', 'בן זונה', 'חרא', 'זבל', 'שרמוטה', 'מזדיין', 'דפוק'
+];
+
+function rob13NormalizeForModeration(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')   // strip punctuation so "f.u.c.k" -> "f u c k"... 
+    .replace(/\s+/g, '')                 // ...then collapse spaces so it re-forms as "fuck"
+    .replace(/(.)\1{2,}/g, '$1');        // collapse 3+ repeated chars: "זבבבבללל" -> "זבל"
+}
+
+function rob13HasExcessiveRepetition(rawText) {
+  // 4+ identical letters in a row, e.g. "זבבבבללל" or "noooooo"
+  if (/([\p{L}])\1{3,}/u.test(rawText)) return true;
+  // ALL-CAPS shouting with heavy punctuation, e.g. "STOP THIS NOW!!!!"
+  const letters = rawText.replace(/[^A-Za-z]/g, '');
+  return letters.length >= 6 && letters === letters.toUpperCase() && /!{3,}/.test(rawText);
+}
+
+// Returns { blocked: boolean, reason?: 'profanity' | 'shouting' }
+function rob13ModerateComment(rawText) {
+  const text = (rawText || '').trim();
+  if (!text) return { blocked: false };
+
+  const normalized = rob13NormalizeForModeration(text);
+  const hit = ROB13_BANNED_WORDS.some(bad => normalized.includes(rob13NormalizeForModeration(bad)));
+  if (hit) return { blocked: true, reason: 'profanity' };
+
+  if (rob13HasExcessiveRepetition(text)) return { blocked: true, reason: 'shouting' };
+
+  return { blocked: false };
+}
+
+// Defensive JSON parsing: a corrupted or hand-edited localStorage value
+// should never crash the whole page. Every direct localStorage JSON read
+// across the site should go through this instead of a bare JSON.parse.
+function rob13SafeParse(raw, fallback) {
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed === null || parsed === undefined ? fallback : parsed;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function rob13EscapeHtml(s) {  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function rob13FormatReads(n) {
+  return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n || 0);
+}
+
+</script>
+  <script src="rob13-widgets.js"></script>
+  <script>
+/* rob13-i18n.js
+   Site-wide language switching (15 languages). Loaded on every page after
+   rob13-data.js. Elements opt into translation with data-i18n="key" (sets
+   textContent) or data-i18n-placeholder="key" (sets the placeholder attribute).
+*/
+
+const ROB13_LANGUAGES = [
+  { code: 'en', label: 'English', dir: 'ltr' },
+  { code: 'he', label: 'עברית', dir: 'rtl' },
+  { code: 'es', label: 'Español', dir: 'ltr' },
+  { code: 'fr', label: 'Français', dir: 'ltr' },
+  { code: 'de', label: 'Deutsch', dir: 'ltr' },
+  { code: 'it', label: 'Italiano', dir: 'ltr' },
+  { code: 'pt', label: 'Português', dir: 'ltr' },
+  { code: 'ru', label: 'Русский', dir: 'ltr' },
+  { code: 'ar', label: 'العربية', dir: 'rtl' },
+  { code: 'zh', label: '中文', dir: 'ltr' },
+  { code: 'ja', label: '日本語', dir: 'ltr' },
+  { code: 'ko', label: '한국어', dir: 'ltr' },
+  { code: 'hi', label: 'हिन्दी', dir: 'ltr' },
+  { code: 'tr', label: 'Türkçe', dir: 'ltr' },
+  { code: 'nl', label: 'Nederlands', dir: 'ltr' }
+  // add more languages here later: { code:'pl', label:'Polski', dir:'ltr' }, etc.
+];
+
+const ROB13_TRANSLATIONS = {
+  en: {
+    'nav.home': 'Home', 'nav.explore': 'Explore Stories', 'nav.library': 'My Library', 'nav.write': 'Write Story', 'nav.profile': 'My Profile',
+    'nav.back_dashboard': '← Back to Dashboard', 'nav.back_library': '← Back to Library',
+    'index.heading': 'Sign in to rob13', 'index.sub': 'Log in with your credentials or continue with a social provider.',
+    'index.google': 'Continue with Google', 'index.apple': 'Continue with Apple', 'index.or': 'OR',
+    'index.email_label': 'Email or Phone Number', 'index.password_label': 'Password',
+    'index.remember': 'Remember me', 'index.forgot': 'Forgot Password?', 'index.signin': 'Sign In',
+    'index.signup_prompt': 'New to rob13?', 'index.signup_link': 'Create Account',
+    'signup.heading': 'Create Your Account', 'signup.sub': 'Start your rob13 journey with a secure profile and fast onboarding.',
+    'signup.fullname': 'Full Name', 'signup.email_label': 'Email or Phone Number',
+    'signup.password': 'Create Password', 'signup.confirm': 'Confirm Password',
+    'signup.terms': 'I agree to the Terms & Privacy Policy', 'signup.submit': 'Create My Account',
+    'signup.login_prompt': 'Already have an account?', 'signup.login_link': 'Sign In',
+    'forgot.heading': 'Reset Password', 'forgot.sub': "Enter your email or phone number and we'll send you a reset link.",
+    'forgot.label': 'Email or Phone Number', 'forgot.submit': 'Send Reset Link', 'forgot.back': 'Back to',
+    'forgot.back_link': 'Sign In',
+    'createuser.heading': 'Set Up Your Profile', 'createuser.sub': 'Personalize your rob13 account with a username, bio, and content preferences.',
+    'createuser.username': 'Username', 'createuser.bio': 'Bio', 'createuser.role': 'Role',
+    'createuser.genres': 'Favorite Genres', 'createuser.status': 'Author Status', 'createuser.submit': 'Complete Setup & Go to Home',
+    'createuser.activity': 'Your Activity',
+    'createstory.heading': 'Create Your Story', 'createstory.sub': 'Define your world, set the tone, and prepare a cover that launches your next chapter.',
+    'createstory.title': 'Story Title', 'createstory.genres': 'Genres (select one or more)', 'createstory.language': 'Language',
+    'createstory.tags': 'Story Tags', 'createstory.description': 'Description', 'createstory.cover': 'Book Cover',
+    'createstory.cancel': 'Cancel / Back to Dashboard', 'createstory.submit': 'Create Story',
+    'home.welcome': 'Welcome back', 'home.hero_h1': 'Welcome back to rob13! Ready to forge your next story?',
+    'home.hero_sub': 'Discover trending stories, connect with authors, and launch your next chapter from a glowing creative hub.',
+    'home.hero_cta': 'Create New Story', 'home.trending_label': 'Trending Stories', 'home.trending_h2': 'What readers are loving',
+    'home.search_placeholder': 'Search by title, author, or keyword...',
+    'home.sort_newest': 'Newest', 'home.sort_popular': 'Most Popular', 'home.sort_rated': 'Top Rated', 'home.sort_updated': 'Recently Updated',
+    'home.authors_label': 'Active Authors', 'home.authors_h2': 'Community currently writing',
+    'library.label': 'My Library', 'library.h2': "Everything you're reading and writing",
+    'library.tab_continue': 'Continue Reading', 'library.tab_mystories': 'My Stories',
+    'library.tab_favorites': 'Favorites', 'library.tab_drafts': 'Drafts & In Progress',
+    'editor.save_draft': 'Save Draft', 'editor.publish': 'Publish Chapter', 'editor.characters': '📇 Characters',
+    'editor.ai_title': '🧠 rob13 AI Assistant', 'editor.run_pipeline': '🔄 Run Auto AI Pipeline',
+    'editor.tab_writer': '✍️ Writer', 'editor.tab_idea': '💡 Chapter Idea', 'editor.tab_plot': '🧩 Plot Checker',
+    'editor.tab_dialogue': '💬 Dialogue Coach', 'editor.tab_character': '🎭 Character Expert',
+    'editor.tab_lore': '🌍 Lore Master', 'editor.tab_reader': '📖 Reader Review', 'editor.tab_score': '⭐ Chapter Score',
+    'editor.generate_idea': 'Generate Chapter from Idea', 'editor.translate': '🌐 Translate Chapter',
+    'reader.rate_chapter': 'Rate this chapter', 'reader.submit_review': 'Submit Review',
+    'reader.prev': '← Previous Chapter', 'reader.next': 'Next Chapter →'
+  },
+  he: {
+    'nav.home': 'בית', 'nav.explore': 'גלה סיפורים', 'nav.library': 'הספרייה שלי', 'nav.write': 'כתוב סיפור', 'nav.profile': 'הפרופיל שלי',
+    'nav.back_dashboard': 'חזרה ללוח הבקרה ←', 'nav.back_library': 'חזרה לספרייה ←',
+    'index.heading': 'התחברות ל-rob13', 'index.sub': 'התחבר עם הפרטים שלך או המשך עם ספק חברתי.',
+    'index.google': 'המשך עם Google', 'index.apple': 'המשך עם Apple', 'index.or': 'או',
+    'index.email_label': 'אימייל או מספר טלפון', 'index.password_label': 'סיסמה',
+    'index.remember': 'זכור אותי', 'index.forgot': 'שכחת סיסמה?', 'index.signin': 'התחבר',
+    'index.signup_prompt': 'חדש ב-rob13?', 'index.signup_link': 'צור חשבון',
+    'signup.heading': 'צור את החשבון שלך', 'signup.sub': 'התחל את המסע שלך ב-rob13 עם פרופיל מאובטח והרשמה מהירה.',
+    'signup.fullname': 'שם מלא', 'signup.email_label': 'אימייל או מספר טלפון',
+    'signup.password': 'צור סיסמה', 'signup.confirm': 'אימות סיסמה',
+    'signup.terms': 'אני מסכים לתנאי השימוש ומדיניות הפרטיות', 'signup.submit': 'צור את החשבון שלי',
+    'signup.login_prompt': 'כבר יש לך חשבון?', 'signup.login_link': 'התחבר',
+    'forgot.heading': 'איפוס סיסמה', 'forgot.sub': 'הזן את האימייל או מספר הטלפון שלך ונשלח לך קישור לאיפוס.',
+    'forgot.label': 'אימייל או מספר טלפון', 'forgot.submit': 'שלח קישור לאיפוס', 'forgot.back': 'חזרה ל',
+    'forgot.back_link': 'התחברות',
+    'createuser.heading': 'הגדר את הפרופיל שלך', 'createuser.sub': 'התאם אישית את חשבון ה-rob13 שלך עם שם משתמש, ביוגרפיה והעדפות תוכן.',
+    'createuser.username': 'שם משתמש', 'createuser.bio': 'ביוגרפיה', 'createuser.role': 'תפקיד',
+    'createuser.genres': "ז'אנרים אהובים", 'createuser.status': 'סטטוס כותב', 'createuser.submit': 'סיים הגדרה ועבור לדף הבית',
+    'createuser.activity': 'הפעילות שלך',
+    'createstory.heading': 'צור את הסיפור שלך', 'createstory.sub': 'הגדר את העולם שלך, קבע את הטון, והכן כריכה שתשיק את הפרק הבא שלך.',
+    'createstory.title': 'שם הסיפור', 'createstory.genres': "ז'אנרים (בחר אחד או יותר)", 'createstory.language': 'שפה',
+    'createstory.tags': 'תגיות הסיפור', 'createstory.description': 'תיאור', 'createstory.cover': 'כריכת הספר',
+    'createstory.cancel': 'ביטול / חזרה ללוח הבקרה', 'createstory.submit': 'צור סיפור',
+    'home.welcome': 'ברוך שובך', 'home.hero_h1': 'ברוך שובך ל-rob13! מוכן ליצור את הפרק הבא שלך?',
+    'home.hero_sub': 'גלה סיפורים פופולריים, התחבר עם כותבים, והשק את הפרק הבא שלך ממרכז יצירה תוסס.',
+    'home.hero_cta': 'צור סיפור חדש', 'home.trending_label': 'סיפורים פופולריים', 'home.trending_h2': 'מה שקוראים אוהבים',
+    'home.search_placeholder': 'חפש לפי שם, מחבר או מילת מפתח...',
+    'home.sort_newest': 'החדשים ביותר', 'home.sort_popular': 'הפופולריים ביותר', 'home.sort_rated': 'המדורגים ביותר', 'home.sort_updated': 'עודכנו לאחרונה',
+    'home.authors_label': 'כותבים פעילים', 'home.authors_h2': 'הקהילה שכותבת כרגע',
+    'library.label': 'הספרייה שלי', 'library.h2': 'כל מה שאתה קורא וכותב',
+    'library.tab_continue': 'המשך לקרוא', 'library.tab_mystories': 'הסיפורים שלי',
+    'library.tab_favorites': 'מועדפים', 'library.tab_drafts': 'טיוטות ובעבודה',
+    'editor.save_draft': 'שמור טיוטה', 'editor.publish': 'פרסם פרק', 'editor.characters': '📇 דמויות',
+    'editor.ai_title': '🧠 עוזר ה-AI של rob13', 'editor.run_pipeline': '🔄 הרץ רצף AI אוטומטי',
+    'editor.tab_writer': '✍️ כותב', 'editor.tab_idea': '💡 רעיון לפרק', 'editor.tab_plot': '🧩 בודק עלילה',
+    'editor.tab_dialogue': '💬 מאמן דיאלוג', 'editor.tab_character': '🎭 מומחה דמויות',
+    'editor.tab_lore': '🌍 שומר עולם', 'editor.tab_reader': '📖 ביקורת קורא', 'editor.tab_score': '⭐ ציון פרק',
+    'editor.generate_idea': 'צור פרק מרעיון', 'editor.translate': '🌐 תרגם פרק',
+    'reader.rate_chapter': 'דרג את הפרק הזה', 'reader.submit_review': 'שלח ביקורת',
+    'reader.prev': '→ הפרק הקודם', 'reader.next': 'הפרק הבא ←'
+  },
+  es: {
+    'nav.home': 'Inicio', 'nav.explore': 'Explorar Historias', 'nav.library': 'Mi Biblioteca', 'nav.write': 'Escribir Historia',
+    'nav.back_dashboard': '← Volver al Panel', 'nav.back_library': '← Volver a la Biblioteca',
+    'index.heading': 'Iniciar sesión en rob13', 'index.sub': 'Inicia sesión con tus credenciales o continúa con un proveedor social.',
+    'index.google': 'Continuar con Google', 'index.apple': 'Continuar con Apple', 'index.or': 'O',
+    'index.email_label': 'Correo o número de teléfono', 'index.password_label': 'Contraseña',
+    'index.remember': 'Recordarme', 'index.forgot': '¿Olvidaste tu contraseña?', 'index.signin': 'Iniciar sesión',
+    'index.signup_prompt': '¿Nuevo en rob13?', 'index.signup_link': 'Crear cuenta',
+    'signup.heading': 'Crea tu cuenta', 'signup.sub': 'Comienza tu viaje en rob13 con un perfil seguro y registro rápido.',
+    'signup.fullname': 'Nombre completo', 'signup.email_label': 'Correo o número de teléfono',
+    'signup.password': 'Crear contraseña', 'signup.confirm': 'Confirmar contraseña',
+    'signup.terms': 'Acepto los Términos y la Política de Privacidad', 'signup.submit': 'Crear mi cuenta',
+    'signup.login_prompt': '¿Ya tienes una cuenta?', 'signup.login_link': 'Iniciar sesión',
+    'forgot.heading': 'Restablecer contraseña', 'forgot.sub': 'Introduce tu correo o teléfono y te enviaremos un enlace de restablecimiento.',
+    'forgot.label': 'Correo o número de teléfono', 'forgot.submit': 'Enviar enlace', 'forgot.back': 'Volver a',
+    'forgot.back_link': 'Iniciar sesión',
+    'createuser.heading': 'Configura tu perfil', 'createuser.sub': 'Personaliza tu cuenta de rob13 con un nombre de usuario, biografía y preferencias.',
+    'createuser.username': 'Nombre de usuario', 'createuser.bio': 'Biografía', 'createuser.role': 'Rol',
+    'createuser.genres': 'Géneros favoritos', 'createuser.status': 'Estado de autor', 'createuser.submit': 'Finalizar e ir al inicio',
+    'createuser.activity': 'Tu actividad',
+    'createstory.heading': 'Crea tu historia', 'createstory.sub': 'Define tu mundo, ajusta el tono y prepara una portada para tu próximo capítulo.',
+    'createstory.title': 'Título de la historia', 'createstory.genres': 'Géneros (selecciona uno o más)', 'createstory.language': 'Idioma',
+    'createstory.tags': 'Etiquetas de la historia', 'createstory.description': 'Descripción', 'createstory.cover': 'Portada del libro',
+    'createstory.cancel': 'Cancelar / Volver al panel', 'createstory.submit': 'Crear historia',
+    'home.welcome': 'Bienvenido de nuevo', 'home.hero_h1': '¡Bienvenido de nuevo a rob13! ¿Listo para tu próxima historia?',
+    'home.hero_sub': 'Descubre historias populares, conecta con autores y lanza tu próximo capítulo desde un centro creativo.',
+    'home.hero_cta': 'Crear nueva historia', 'home.trending_label': 'Historias populares', 'home.trending_h2': 'Lo que los lectores aman',
+    'home.search_placeholder': 'Buscar por título, autor o palabra clave...',
+    'home.sort_newest': 'Más recientes', 'home.sort_popular': 'Más populares', 'home.sort_rated': 'Mejor valoradas', 'home.sort_updated': 'Actualizadas recientemente',
+    'home.authors_label': 'Autores activos', 'home.authors_h2': 'La comunidad escribiendo ahora',
+    'library.label': 'Mi Biblioteca', 'library.h2': 'Todo lo que lees y escribes',
+    'library.tab_continue': 'Seguir leyendo', 'library.tab_mystories': 'Mis historias',
+    'library.tab_favorites': 'Favoritos', 'library.tab_drafts': 'Borradores y en progreso',
+    'editor.save_draft': 'Guardar borrador', 'editor.publish': 'Publicar capítulo', 'editor.characters': '📇 Personajes',
+    'editor.ai_title': '🧠 Asistente IA de rob13', 'editor.run_pipeline': '🔄 Ejecutar IA automática',
+    'editor.tab_writer': '✍️ Escritor', 'editor.tab_idea': '💡 Idea de capítulo', 'editor.tab_plot': '🧩 Revisor de trama',
+    'editor.tab_dialogue': '💬 Entrenador de diálogo', 'editor.tab_character': '🎭 Experto en personajes',
+    'editor.tab_lore': '🌍 Maestro del mundo', 'editor.tab_reader': '📖 Reseña de lector', 'editor.tab_score': '⭐ Puntuación',
+    'editor.generate_idea': 'Generar capítulo desde idea', 'editor.translate': '🌐 Traducir capítulo',
+    'reader.rate_chapter': 'Califica este capítulo', 'reader.submit_review': 'Enviar reseña',
+    'reader.prev': '← Capítulo anterior', 'reader.next': 'Capítulo siguiente →'
+  },
+  fr: {
+    'nav.home': 'Accueil', 'nav.explore': 'Explorer les histoires', 'nav.library': 'Ma bibliothèque', 'nav.write': 'Écrire une histoire',
+    'nav.back_dashboard': '← Retour au tableau de bord', 'nav.back_library': '← Retour à la bibliothèque',
+    'index.heading': 'Se connecter à rob13', 'index.sub': 'Connectez-vous avec vos identifiants ou via un fournisseur social.',
+    'index.google': 'Continuer avec Google', 'index.apple': 'Continuer avec Apple', 'index.or': 'OU',
+    'index.email_label': 'E-mail ou numéro de téléphone', 'index.password_label': 'Mot de passe',
+    'index.remember': 'Se souvenir de moi', 'index.forgot': 'Mot de passe oublié ?', 'index.signin': 'Se connecter',
+    'index.signup_prompt': 'Nouveau sur rob13 ?', 'index.signup_link': 'Créer un compte',
+    'signup.heading': 'Créez votre compte', 'signup.sub': 'Commencez votre aventure rob13 avec un profil sécurisé et une inscription rapide.',
+    'signup.fullname': 'Nom complet', 'signup.email_label': 'E-mail ou numéro de téléphone',
+    'signup.password': 'Créer un mot de passe', 'signup.confirm': 'Confirmer le mot de passe',
+    'signup.terms': "J'accepte les conditions et la politique de confidentialité", 'signup.submit': 'Créer mon compte',
+    'signup.login_prompt': 'Vous avez déjà un compte ?', 'signup.login_link': 'Se connecter',
+    'forgot.heading': 'Réinitialiser le mot de passe', 'forgot.sub': 'Entrez votre e-mail ou téléphone, nous vous enverrons un lien.',
+    'forgot.label': 'E-mail ou numéro de téléphone', 'forgot.submit': 'Envoyer le lien', 'forgot.back': 'Retour à',
+    'forgot.back_link': 'Connexion',
+    'createuser.heading': 'Configurez votre profil', 'createuser.sub': 'Personnalisez votre compte rob13 avec un nom, une bio et vos préférences.',
+    'createuser.username': "Nom d'utilisateur", 'createuser.bio': 'Bio', 'createuser.role': 'Rôle',
+    'createuser.genres': 'Genres préférés', 'createuser.status': "Statut d'auteur", 'createuser.submit': "Terminer et aller à l'accueil",
+    'createuser.activity': 'Votre activité',
+    'createstory.heading': 'Créez votre histoire', 'createstory.sub': 'Définissez votre monde, le ton, et préparez une couverture pour votre prochain chapitre.',
+    'createstory.title': "Titre de l'histoire", 'createstory.genres': 'Genres (choisissez-en un ou plusieurs)', 'createstory.language': 'Langue',
+    'createstory.tags': "Tags de l'histoire", 'createstory.description': 'Description', 'createstory.cover': 'Couverture du livre',
+    'createstory.cancel': 'Annuler / Retour au tableau de bord', 'createstory.submit': "Créer l'histoire",
+    'home.welcome': 'Bon retour', 'home.hero_h1': 'Bon retour sur rob13 ! Prêt pour votre prochaine histoire ?',
+    'home.hero_sub': 'Découvrez des histoires populaires, connectez-vous avec des auteurs et lancez votre prochain chapitre.',
+    'home.hero_cta': 'Créer une nouvelle histoire', 'home.trending_label': 'Histoires populaires', 'home.trending_h2': 'Ce que les lecteurs adorent',
+    'home.search_placeholder': 'Rechercher par titre, auteur ou mot-clé...',
+    'home.sort_newest': 'Plus récentes', 'home.sort_popular': 'Plus populaires', 'home.sort_rated': 'Mieux notées', 'home.sort_updated': 'Récemment mises à jour',
+    'home.authors_label': 'Auteurs actifs', 'home.authors_h2': 'La communauté écrit en ce moment',
+    'library.label': 'Ma bibliothèque', 'library.h2': 'Tout ce que vous lisez et écrivez',
+    'library.tab_continue': 'Continuer la lecture', 'library.tab_mystories': 'Mes histoires',
+    'library.tab_favorites': 'Favoris', 'library.tab_drafts': 'Brouillons et en cours',
+    'editor.save_draft': 'Enregistrer le brouillon', 'editor.publish': 'Publier le chapitre', 'editor.characters': '📇 Personnages',
+    'editor.ai_title': '🧠 Assistant IA rob13', 'editor.run_pipeline': "🔄 Lancer le pipeline IA",
+    'editor.tab_writer': '✍️ Écrivain', 'editor.tab_idea': '💡 Idée de chapitre', 'editor.tab_plot': '🧩 Vérificateur d\'intrigue',
+    'editor.tab_dialogue': '💬 Coach de dialogue', 'editor.tab_character': '🎭 Expert en personnages',
+    'editor.tab_lore': '🌍 Maître du monde', 'editor.tab_reader': '📖 Avis de lecteur', 'editor.tab_score': '⭐ Note du chapitre',
+    'editor.generate_idea': "Générer un chapitre à partir d'une idée", 'editor.translate': '🌐 Traduire le chapitre',
+    'reader.rate_chapter': 'Notez ce chapitre', 'reader.submit_review': "Envoyer l'avis",
+    'reader.prev': '← Chapitre précédent', 'reader.next': 'Chapitre suivant →'
+  },
+  de: {
+    'nav.home': 'Startseite', 'nav.explore': 'Geschichten entdecken', 'nav.library': 'Meine Bibliothek', 'nav.write': 'Geschichte schreiben',
+    'nav.back_dashboard': '← Zurück zum Dashboard', 'nav.back_library': '← Zurück zur Bibliothek',
+    'index.heading': 'Bei rob13 anmelden', 'index.sub': 'Melde dich mit deinen Zugangsdaten an oder nutze einen Social-Login.',
+    'index.google': 'Weiter mit Google', 'index.apple': 'Weiter mit Apple', 'index.or': 'ODER',
+    'index.email_label': 'E-Mail oder Telefonnummer', 'index.password_label': 'Passwort',
+    'index.remember': 'Angemeldet bleiben', 'index.forgot': 'Passwort vergessen?', 'index.signin': 'Anmelden',
+    'index.signup_prompt': 'Neu bei rob13?', 'index.signup_link': 'Konto erstellen',
+    'signup.heading': 'Konto erstellen', 'signup.sub': 'Starte deine rob13-Reise mit einem sicheren Profil und schnellem Einstieg.',
+    'signup.fullname': 'Vollständiger Name', 'signup.email_label': 'E-Mail oder Telefonnummer',
+    'signup.password': 'Passwort erstellen', 'signup.confirm': 'Passwort bestätigen',
+    'signup.terms': 'Ich stimme den AGB und der Datenschutzrichtlinie zu', 'signup.submit': 'Mein Konto erstellen',
+    'signup.login_prompt': 'Schon ein Konto?', 'signup.login_link': 'Anmelden',
+    'forgot.heading': 'Passwort zurücksetzen', 'forgot.sub': 'Gib deine E-Mail oder Telefonnummer ein, wir senden dir einen Link.',
+    'forgot.label': 'E-Mail oder Telefonnummer', 'forgot.submit': 'Link senden', 'forgot.back': 'Zurück zu',
+    'forgot.back_link': 'Anmelden',
+    'createuser.heading': 'Profil einrichten', 'createuser.sub': 'Personalisiere dein rob13-Konto mit Benutzername, Bio und Vorlieben.',
+    'createuser.username': 'Benutzername', 'createuser.bio': 'Bio', 'createuser.role': 'Rolle',
+    'createuser.genres': 'Lieblingsgenres', 'createuser.status': 'Autorenstatus', 'createuser.submit': 'Abschließen & zur Startseite',
+    'createuser.activity': 'Deine Aktivität',
+    'createstory.heading': 'Erstelle deine Geschichte', 'createstory.sub': 'Definiere deine Welt, den Ton, und bereite ein Cover für dein nächstes Kapitel vor.',
+    'createstory.title': 'Titel der Geschichte', 'createstory.genres': 'Genres (eins oder mehrere wählen)', 'createstory.language': 'Sprache',
+    'createstory.tags': 'Story-Tags', 'createstory.description': 'Beschreibung', 'createstory.cover': 'Buchcover',
+    'createstory.cancel': 'Abbrechen / Zurück zum Dashboard', 'createstory.submit': 'Geschichte erstellen',
+    'home.welcome': 'Willkommen zurück', 'home.hero_h1': 'Willkommen zurück bei rob13! Bereit für dein nächstes Kapitel?',
+    'home.hero_sub': 'Entdecke beliebte Geschichten, vernetze dich mit Autoren und starte dein nächstes Kapitel.',
+    'home.hero_cta': 'Neue Geschichte erstellen', 'home.trending_label': 'Beliebte Geschichten', 'home.trending_h2': 'Was Leser lieben',
+    'home.search_placeholder': 'Suche nach Titel, Autor oder Stichwort...',
+    'home.sort_newest': 'Neueste', 'home.sort_popular': 'Beliebteste', 'home.sort_rated': 'Bestbewertete', 'home.sort_updated': 'Kürzlich aktualisiert',
+    'home.authors_label': 'Aktive Autoren', 'home.authors_h2': 'Die Community schreibt gerade',
+    'library.label': 'Meine Bibliothek', 'library.h2': 'Alles, was du liest und schreibst',
+    'library.tab_continue': 'Weiterlesen', 'library.tab_mystories': 'Meine Geschichten',
+    'library.tab_favorites': 'Favoriten', 'library.tab_drafts': 'Entwürfe & in Arbeit',
+    'editor.save_draft': 'Entwurf speichern', 'editor.publish': 'Kapitel veröffentlichen', 'editor.characters': '📇 Charaktere',
+    'editor.ai_title': '🧠 rob13 KI-Assistent', 'editor.run_pipeline': '🔄 Automatische KI starten',
+    'editor.tab_writer': '✍️ Autor', 'editor.tab_idea': '💡 Kapitelidee', 'editor.tab_plot': '🧩 Handlungsprüfer',
+    'editor.tab_dialogue': '💬 Dialog-Coach', 'editor.tab_character': '🎭 Charakterexperte',
+    'editor.tab_lore': '🌍 Weltenmeister', 'editor.tab_reader': '📖 Leserrezension', 'editor.tab_score': '⭐ Kapitelbewertung',
+    'editor.generate_idea': 'Kapitel aus Idee generieren', 'editor.translate': '🌐 Kapitel übersetzen',
+    'reader.rate_chapter': 'Bewerte dieses Kapitel', 'reader.submit_review': 'Rezension senden',
+    'reader.prev': '← Vorheriges Kapitel', 'reader.next': 'Nächstes Kapitel →'
+  },
+  it: {
+    'nav.home': 'Home', 'nav.explore': 'Esplora storie', 'nav.library': 'La mia libreria', 'nav.write': 'Scrivi storia',
+    'nav.back_dashboard': '← Torna alla dashboard', 'nav.back_library': '← Torna alla libreria',
+    'index.heading': 'Accedi a rob13', 'index.sub': 'Accedi con le tue credenziali o continua con un provider social.',
+    'index.google': 'Continua con Google', 'index.apple': 'Continua con Apple', 'index.or': 'OPPURE',
+    'index.email_label': 'Email o numero di telefono', 'index.password_label': 'Password',
+    'index.remember': 'Ricordami', 'index.forgot': 'Password dimenticata?', 'index.signin': 'Accedi',
+    'index.signup_prompt': 'Nuovo su rob13?', 'index.signup_link': 'Crea account',
+    'signup.heading': 'Crea il tuo account', 'signup.sub': 'Inizia il tuo percorso su rob13 con un profilo sicuro e una registrazione veloce.',
+    'signup.fullname': 'Nome completo', 'signup.email_label': 'Email o numero di telefono',
+    'signup.password': 'Crea password', 'signup.confirm': 'Conferma password',
+    'signup.terms': 'Accetto i Termini e la Privacy Policy', 'signup.submit': 'Crea il mio account',
+    'signup.login_prompt': 'Hai già un account?', 'signup.login_link': 'Accedi',
+    'forgot.heading': 'Reimposta password', 'forgot.sub': 'Inserisci email o telefono, ti invieremo un link.',
+    'forgot.label': 'Email o numero di telefono', 'forgot.submit': 'Invia link', 'forgot.back': 'Torna a',
+    'forgot.back_link': 'Accedi',
+    'createuser.heading': 'Configura il tuo profilo', 'createuser.sub': 'Personalizza il tuo account rob13 con username, bio e preferenze.',
+    'createuser.username': 'Nome utente', 'createuser.bio': 'Bio', 'createuser.role': 'Ruolo',
+    'createuser.genres': 'Generi preferiti', 'createuser.status': 'Stato autore', 'createuser.submit': 'Completa e vai alla home',
+    'createuser.activity': 'La tua attività',
+    'createstory.heading': 'Crea la tua storia', 'createstory.sub': 'Definisci il tuo mondo, il tono, e prepara una copertina per il prossimo capitolo.',
+    'createstory.title': 'Titolo della storia', 'createstory.genres': 'Generi (scegline uno o più)', 'createstory.language': 'Lingua',
+    'createstory.tags': 'Tag della storia', 'createstory.description': 'Descrizione', 'createstory.cover': 'Copertina del libro',
+    'createstory.cancel': 'Annulla / Torna alla dashboard', 'createstory.submit': 'Crea storia',
+    'home.welcome': 'Bentornato', 'home.hero_h1': 'Bentornato su rob13! Pronto per la tua prossima storia?',
+    'home.hero_sub': 'Scopri storie di tendenza, connettiti con autori e lancia il tuo prossimo capitolo.',
+    'home.hero_cta': 'Crea nuova storia', 'home.trending_label': 'Storie di tendenza', 'home.trending_h2': 'Ciò che i lettori amano',
+    'home.search_placeholder': 'Cerca per titolo, autore o parola chiave...',
+    'home.sort_newest': 'Più recenti', 'home.sort_popular': 'Più popolari', 'home.sort_rated': 'Meglio valutate', 'home.sort_updated': 'Aggiornate di recente',
+    'home.authors_label': 'Autori attivi', 'home.authors_h2': 'La community sta scrivendo ora',
+    'library.label': 'La mia libreria', 'library.h2': 'Tutto ciò che leggi e scrivi',
+    'library.tab_continue': 'Continua a leggere', 'library.tab_mystories': 'Le mie storie',
+    'library.tab_favorites': 'Preferiti', 'library.tab_drafts': 'Bozze e in corso',
+    'editor.save_draft': 'Salva bozza', 'editor.publish': 'Pubblica capitolo', 'editor.characters': '📇 Personaggi',
+    'editor.ai_title': '🧠 Assistente IA rob13', 'editor.run_pipeline': '🔄 Esegui pipeline IA automatica',
+    'editor.tab_writer': '✍️ Scrittore', 'editor.tab_idea': '💡 Idea capitolo', 'editor.tab_plot': '🧩 Controllo trama',
+    'editor.tab_dialogue': '💬 Coach dialoghi', 'editor.tab_character': '🎭 Esperto personaggi',
+    'editor.tab_lore': '🌍 Maestro del mondo', 'editor.tab_reader': '📖 Recensione lettore', 'editor.tab_score': '⭐ Punteggio capitolo',
+    'editor.generate_idea': "Genera capitolo dall'idea", 'editor.translate': '🌐 Traduci capitolo',
+    'reader.rate_chapter': 'Valuta questo capitolo', 'reader.submit_review': 'Invia recensione',
+    'reader.prev': '← Capitolo precedente', 'reader.next': 'Capitolo successivo →'
+  },
+  pt: {
+    'nav.home': 'Início', 'nav.explore': 'Explorar histórias', 'nav.library': 'Minha biblioteca', 'nav.write': 'Escrever história',
+    'nav.back_dashboard': '← Voltar ao painel', 'nav.back_library': '← Voltar à biblioteca',
+    'index.heading': 'Entrar no rob13', 'index.sub': 'Entre com suas credenciais ou continue com um provedor social.',
+    'index.google': 'Continuar com Google', 'index.apple': 'Continuar com Apple', 'index.or': 'OU',
+    'index.email_label': 'E-mail ou telefone', 'index.password_label': 'Senha',
+    'index.remember': 'Lembrar de mim', 'index.forgot': 'Esqueceu a senha?', 'index.signin': 'Entrar',
+    'index.signup_prompt': 'Novo no rob13?', 'index.signup_link': 'Criar conta',
+    'signup.heading': 'Crie sua conta', 'signup.sub': 'Comece sua jornada no rob13 com um perfil seguro e cadastro rápido.',
+    'signup.fullname': 'Nome completo', 'signup.email_label': 'E-mail ou telefone',
+    'signup.password': 'Criar senha', 'signup.confirm': 'Confirmar senha',
+    'signup.terms': 'Concordo com os Termos e a Política de Privacidade', 'signup.submit': 'Criar minha conta',
+    'signup.login_prompt': 'Já tem uma conta?', 'signup.login_link': 'Entrar',
+    'forgot.heading': 'Redefinir senha', 'forgot.sub': 'Digite seu e-mail ou telefone e enviaremos um link de redefinição.',
+    'forgot.label': 'E-mail ou telefone', 'forgot.submit': 'Enviar link', 'forgot.back': 'Voltar para',
+    'forgot.back_link': 'Entrar',
+    'createuser.heading': 'Configure seu perfil', 'createuser.sub': 'Personalize sua conta rob13 com nome de usuário, bio e preferências.',
+    'createuser.username': 'Nome de usuário', 'createuser.bio': 'Bio', 'createuser.role': 'Função',
+    'createuser.genres': 'Gêneros favoritos', 'createuser.status': 'Status de autor', 'createuser.submit': 'Concluir e ir para o início',
+    'createuser.activity': 'Sua atividade',
+    'createstory.heading': 'Crie sua história', 'createstory.sub': 'Defina seu mundo, o tom, e prepare uma capa para o próximo capítulo.',
+    'createstory.title': 'Título da história', 'createstory.genres': 'Gêneros (selecione um ou mais)', 'createstory.language': 'Idioma',
+    'createstory.tags': 'Tags da história', 'createstory.description': 'Descrição', 'createstory.cover': 'Capa do livro',
+    'createstory.cancel': 'Cancelar / Voltar ao painel', 'createstory.submit': 'Criar história',
+    'home.welcome': 'Bem-vindo de volta', 'home.hero_h1': 'Bem-vindo de volta ao rob13! Pronto para sua próxima história?',
+    'home.hero_sub': 'Descubra histórias em alta, conecte-se com autores e lance seu próximo capítulo.',
+    'home.hero_cta': 'Criar nova história', 'home.trending_label': 'Histórias em alta', 'home.trending_h2': 'O que os leitores estão amando',
+    'home.search_placeholder': 'Buscar por título, autor ou palavra-chave...',
+    'home.sort_newest': 'Mais recentes', 'home.sort_popular': 'Mais populares', 'home.sort_rated': 'Melhor avaliadas', 'home.sort_updated': 'Atualizadas recentemente',
+    'home.authors_label': 'Autores ativos', 'home.authors_h2': 'A comunidade escrevendo agora',
+    'library.label': 'Minha biblioteca', 'library.h2': 'Tudo que você lê e escreve',
+    'library.tab_continue': 'Continuar lendo', 'library.tab_mystories': 'Minhas histórias',
+    'library.tab_favorites': 'Favoritos', 'library.tab_drafts': 'Rascunhos e em andamento',
+    'editor.save_draft': 'Salvar rascunho', 'editor.publish': 'Publicar capítulo', 'editor.characters': '📇 Personagens',
+    'editor.ai_title': '🧠 Assistente de IA rob13', 'editor.run_pipeline': '🔄 Executar IA automática',
+    'editor.tab_writer': '✍️ Escritor', 'editor.tab_idea': '💡 Ideia de capítulo', 'editor.tab_plot': '🧩 Verificador de enredo',
+    'editor.tab_dialogue': '💬 Treinador de diálogo', 'editor.tab_character': '🎭 Especialista em personagens',
+    'editor.tab_lore': '🌍 Mestre do mundo', 'editor.tab_reader': '📖 Avaliação de leitor', 'editor.tab_score': '⭐ Nota do capítulo',
+    'editor.generate_idea': 'Gerar capítulo a partir de ideia', 'editor.translate': '🌐 Traduzir capítulo',
+    'reader.rate_chapter': 'Avalie este capítulo', 'reader.submit_review': 'Enviar avaliação',
+    'reader.prev': '← Capítulo anterior', 'reader.next': 'Próximo capítulo →'
+  },
+  ru: {
+    'nav.home': 'Главная', 'nav.explore': 'Исследовать истории', 'nav.library': 'Моя библиотека', 'nav.write': 'Написать историю',
+    'nav.back_dashboard': '← Назад на панель', 'nav.back_library': '← Назад в библиотеку',
+    'index.heading': 'Вход в rob13', 'index.sub': 'Войдите с помощью учётных данных или через соцсеть.',
+    'index.google': 'Продолжить с Google', 'index.apple': 'Продолжить с Apple', 'index.or': 'ИЛИ',
+    'index.email_label': 'Email или номер телефона', 'index.password_label': 'Пароль',
+    'index.remember': 'Запомнить меня', 'index.forgot': 'Забыли пароль?', 'index.signin': 'Войти',
+    'index.signup_prompt': 'Новичок в rob13?', 'index.signup_link': 'Создать аккаунт',
+    'signup.heading': 'Создайте аккаунт', 'signup.sub': 'Начните путь в rob13 с безопасного профиля и быстрой регистрации.',
+    'signup.fullname': 'Полное имя', 'signup.email_label': 'Email или номер телефона',
+    'signup.password': 'Придумайте пароль', 'signup.confirm': 'Подтвердите пароль',
+    'signup.terms': 'Я согласен с Условиями и Политикой конфиденциальности', 'signup.submit': 'Создать аккаунт',
+    'signup.login_prompt': 'Уже есть аккаунт?', 'signup.login_link': 'Войти',
+    'forgot.heading': 'Сброс пароля', 'forgot.sub': 'Введите email или телефон, и мы вышлем ссылку для сброса.',
+    'forgot.label': 'Email или номер телефона', 'forgot.submit': 'Отправить ссылку', 'forgot.back': 'Назад к',
+    'forgot.back_link': 'Входу',
+    'createuser.heading': 'Настройте профиль', 'createuser.sub': 'Персонализируйте аккаунт rob13: имя пользователя, био и предпочтения.',
+    'createuser.username': 'Имя пользователя', 'createuser.bio': 'Био', 'createuser.role': 'Роль',
+    'createuser.genres': 'Любимые жанры', 'createuser.status': 'Статус автора', 'createuser.submit': 'Завершить и перейти на главную',
+    'createuser.activity': 'Ваша активность',
+    'createstory.heading': 'Создайте историю', 'createstory.sub': 'Определите мир, тон и подготовьте обложку для следующей главы.',
+    'createstory.title': 'Название истории', 'createstory.genres': 'Жанры (выберите один или больше)', 'createstory.language': 'Язык',
+    'createstory.tags': 'Теги истории', 'createstory.description': 'Описание', 'createstory.cover': 'Обложка книги',
+    'createstory.cancel': 'Отмена / Назад на панель', 'createstory.submit': 'Создать историю',
+    'home.welcome': 'С возвращением', 'home.hero_h1': 'С возвращением в rob13! Готовы к новой истории?',
+    'home.hero_sub': 'Открывайте популярные истории, общайтесь с авторами и публикуйте новые главы.',
+    'home.hero_cta': 'Создать новую историю', 'home.trending_label': 'Популярные истории', 'home.trending_h2': 'Что любят читатели',
+    'home.search_placeholder': 'Поиск по названию, автору или ключевому слову...',
+    'home.sort_newest': 'Новые', 'home.sort_popular': 'Популярные', 'home.sort_rated': 'Высокий рейтинг', 'home.sort_updated': 'Недавно обновлённые',
+    'home.authors_label': 'Активные авторы', 'home.authors_h2': 'Сообщество пишет прямо сейчас',
+    'library.label': 'Моя библиотека', 'library.h2': 'Всё, что вы читаете и пишете',
+    'library.tab_continue': 'Продолжить чтение', 'library.tab_mystories': 'Мои истории',
+    'library.tab_favorites': 'Избранное', 'library.tab_drafts': 'Черновики и в процессе',
+    'editor.save_draft': 'Сохранить черновик', 'editor.publish': 'Опубликовать главу', 'editor.characters': '📇 Персонажи',
+    'editor.ai_title': '🧠 ИИ-помощник rob13', 'editor.run_pipeline': '🔄 Запустить авто-ИИ',
+    'editor.tab_writer': '✍️ Писатель', 'editor.tab_idea': '💡 Идея главы', 'editor.tab_plot': '🧩 Проверка сюжета',
+    'editor.tab_dialogue': '💬 Тренер диалогов', 'editor.tab_character': '🎭 Эксперт по персонажам',
+    'editor.tab_lore': '🌍 Мастер мира', 'editor.tab_reader': '📖 Отзыв читателя', 'editor.tab_score': '⭐ Оценка главы',
+    'editor.generate_idea': 'Создать главу из идеи', 'editor.translate': '🌐 Перевести главу',
+    'reader.rate_chapter': 'Оцените эту главу', 'reader.submit_review': 'Отправить отзыв',
+    'reader.prev': '← Предыдущая глава', 'reader.next': 'Следующая глава →'
+  },
+  ar: {
+    'nav.home': 'الرئيسية', 'nav.explore': 'استكشف القصص', 'nav.library': 'مكتبتي', 'nav.write': 'اكتب قصة',
+    'nav.back_dashboard': 'العودة للوحة التحكم ←', 'nav.back_library': 'العودة للمكتبة ←',
+    'index.heading': 'تسجيل الدخول إلى rob13', 'index.sub': 'سجّل الدخول ببياناتك أو تابع عبر مزوّد اجتماعي.',
+    'index.google': 'المتابعة مع Google', 'index.apple': 'المتابعة مع Apple', 'index.or': 'أو',
+    'index.email_label': 'البريد الإلكتروني أو رقم الهاتف', 'index.password_label': 'كلمة المرور',
+    'index.remember': 'تذكرني', 'index.forgot': 'نسيت كلمة المرور؟', 'index.signin': 'تسجيل الدخول',
+    'index.signup_prompt': 'جديد على rob13؟', 'index.signup_link': 'إنشاء حساب',
+    'signup.heading': 'أنشئ حسابك', 'signup.sub': 'ابدأ رحلتك في rob13 بملف آمن وتسجيل سريع.',
+    'signup.fullname': 'الاسم الكامل', 'signup.email_label': 'البريد الإلكتروني أو رقم الهاتف',
+    'signup.password': 'إنشاء كلمة مرور', 'signup.confirm': 'تأكيد كلمة المرور',
+    'signup.terms': 'أوافق على الشروط وسياسة الخصوصية', 'signup.submit': 'إنشاء حسابي',
+    'signup.login_prompt': 'لديك حساب بالفعل؟', 'signup.login_link': 'تسجيل الدخول',
+    'forgot.heading': 'إعادة تعيين كلمة المرور', 'forgot.sub': 'أدخل بريدك أو هاتفك وسنرسل لك رابط إعادة التعيين.',
+    'forgot.label': 'البريد الإلكتروني أو رقم الهاتف', 'forgot.submit': 'إرسال الرابط', 'forgot.back': 'العودة إلى',
+    'forgot.back_link': 'تسجيل الدخول',
+    'createuser.heading': 'أعدّ ملفك الشخصي', 'createuser.sub': 'خصّص حساب rob13 باسم المستخدم والسيرة والتفضيلات.',
+    'createuser.username': 'اسم المستخدم', 'createuser.bio': 'السيرة الذاتية', 'createuser.role': 'الدور',
+    'createuser.genres': 'الأنواع المفضلة', 'createuser.status': 'حالة الكاتب', 'createuser.submit': 'إنهاء الإعداد والذهاب للرئيسية',
+    'createuser.activity': 'نشاطك',
+    'createstory.heading': 'أنشئ قصتك', 'createstory.sub': 'حدد عالمك ونبرتك، وجهّز غلافًا لفصلك القادم.',
+    'createstory.title': 'عنوان القصة', 'createstory.genres': 'الأنواع (اختر واحدًا أو أكثر)', 'createstory.language': 'اللغة',
+    'createstory.tags': 'وسوم القصة', 'createstory.description': 'الوصف', 'createstory.cover': 'غلاف الكتاب',
+    'createstory.cancel': 'إلغاء / العودة للوحة التحكم', 'createstory.submit': 'إنشاء القصة',
+    'home.welcome': 'مرحبًا بعودتك', 'home.hero_h1': 'مرحبًا بعودتك إلى rob13! جاهز لقصتك القادمة؟',
+    'home.hero_sub': 'اكتشف القصص الرائجة، تواصل مع الكتّاب، وأطلق فصلك القادم.',
+    'home.hero_cta': 'إنشاء قصة جديدة', 'home.trending_label': 'القصص الرائجة', 'home.trending_h2': 'ما يحبه القراء',
+    'home.search_placeholder': 'ابحث بالعنوان أو الكاتب أو كلمة مفتاحية...',
+    'home.sort_newest': 'الأحدث', 'home.sort_popular': 'الأكثر شعبية', 'home.sort_rated': 'الأعلى تقييمًا', 'home.sort_updated': 'المحدّثة مؤخرًا',
+    'home.authors_label': 'الكتّاب النشطون', 'home.authors_h2': 'المجتمع يكتب الآن',
+    'library.label': 'مكتبتي', 'library.h2': 'كل ما تقرأه وتكتبه',
+    'library.tab_continue': 'متابعة القراءة', 'library.tab_mystories': 'قصصي',
+    'library.tab_favorites': 'المفضلة', 'library.tab_drafts': 'المسودات وقيد العمل',
+    'editor.save_draft': 'حفظ المسودة', 'editor.publish': 'نشر الفصل', 'editor.characters': '📇 الشخصيات',
+    'editor.ai_title': '🧠 مساعد الذكاء الاصطناعي لـ rob13', 'editor.run_pipeline': '🔄 تشغيل الذكاء الاصطناعي التلقائي',
+    'editor.tab_writer': '✍️ الكاتب', 'editor.tab_idea': '💡 فكرة الفصل', 'editor.tab_plot': '🧩 فاحص الحبكة',
+    'editor.tab_dialogue': '💬 مدرب الحوار', 'editor.tab_character': '🎭 خبير الشخصيات',
+    'editor.tab_lore': '🌍 سيد العالم', 'editor.tab_reader': '📖 مراجعة القارئ', 'editor.tab_score': '⭐ تقييم الفصل',
+    'editor.generate_idea': 'إنشاء فصل من فكرة', 'editor.translate': '🌐 ترجمة الفصل',
+    'reader.rate_chapter': 'قيّم هذا الفصل', 'reader.submit_review': 'إرسال المراجعة',
+    'reader.prev': 'الفصل السابق ←', 'reader.next': '→ الفصل التالي'
+  },
+  zh: {
+    'nav.home': '首页', 'nav.explore': '探索故事', 'nav.library': '我的书库', 'nav.write': '写故事',
+    'nav.back_dashboard': '← 返回仪表盘', 'nav.back_library': '← 返回书库',
+    'index.heading': '登录 rob13', 'index.sub': '使用账号登录，或通过社交账号继续。',
+    'index.google': '使用 Google 继续', 'index.apple': '使用 Apple 继续', 'index.or': '或',
+    'index.email_label': '邮箱或手机号', 'index.password_label': '密码',
+    'index.remember': '记住我', 'index.forgot': '忘记密码？', 'index.signin': '登录',
+    'index.signup_prompt': '还没有 rob13 账号？', 'index.signup_link': '注册账号',
+    'signup.heading': '创建账号', 'signup.sub': '以安全的资料和快速注册开启你的 rob13 之旅。',
+    'signup.fullname': '姓名', 'signup.email_label': '邮箱或手机号',
+    'signup.password': '设置密码', 'signup.confirm': '确认密码',
+    'signup.terms': '我同意服务条款和隐私政策', 'signup.submit': '创建我的账号',
+    'signup.login_prompt': '已有账号？', 'signup.login_link': '登录',
+    'forgot.heading': '重置密码', 'forgot.sub': '输入你的邮箱或手机号，我们将发送重置链接。',
+    'forgot.label': '邮箱或手机号', 'forgot.submit': '发送重置链接', 'forgot.back': '返回',
+    'forgot.back_link': '登录',
+    'createuser.heading': '设置你的资料', 'createuser.sub': '通过用户名、简介和内容偏好个性化你的 rob13 账号。',
+    'createuser.username': '用户名', 'createuser.bio': '简介', 'createuser.role': '角色',
+    'createuser.genres': '喜爱的类型', 'createuser.status': '作者状态', 'createuser.submit': '完成设置并前往首页',
+    'createuser.activity': '你的活动',
+    'createstory.heading': '创建你的故事', 'createstory.sub': '设定你的世界观和基调，并准备一张封面开启下一章。',
+    'createstory.title': '故事标题', 'createstory.genres': '类型（可多选）', 'createstory.language': '语言',
+    'createstory.tags': '故事标签', 'createstory.description': '简介', 'createstory.cover': '书籍封面',
+    'createstory.cancel': '取消 / 返回仪表盘', 'createstory.submit': '创建故事',
+    'home.welcome': '欢迎回来', 'home.hero_h1': '欢迎回到 rob13！准备好写下一章了吗？',
+    'home.hero_sub': '发现热门故事，与作者交流，从创作中心发布你的下一章。',
+    'home.hero_cta': '创建新故事', 'home.trending_label': '热门故事', 'home.trending_h2': '读者喜爱的作品',
+    'home.search_placeholder': '按标题、作者或关键词搜索...',
+    'home.sort_newest': '最新', 'home.sort_popular': '最受欢迎', 'home.sort_rated': '评分最高', 'home.sort_updated': '最近更新',
+    'home.authors_label': '活跃作者', 'home.authors_h2': '社区正在创作',
+    'library.label': '我的书库', 'library.h2': '你正在阅读和写作的一切',
+    'library.tab_continue': '继续阅读', 'library.tab_mystories': '我的故事',
+    'library.tab_favorites': '收藏', 'library.tab_drafts': '草稿与进行中',
+    'editor.save_draft': '保存草稿', 'editor.publish': '发布章节', 'editor.characters': '📇 角色',
+    'editor.ai_title': '🧠 rob13 AI 助手', 'editor.run_pipeline': '🔄 运行自动 AI 流程',
+    'editor.tab_writer': '✍️ 写作助手', 'editor.tab_idea': '💡 章节创意', 'editor.tab_plot': '🧩 情节检查',
+    'editor.tab_dialogue': '💬 对话指导', 'editor.tab_character': '🎭 角色专家',
+    'editor.tab_lore': '🌍 世界观大师', 'editor.tab_reader': '📖 读者评论', 'editor.tab_score': '⭐ 章节评分',
+    'editor.generate_idea': '根据创意生成章节', 'editor.translate': '🌐 翻译章节',
+    'reader.rate_chapter': '为本章评分', 'reader.submit_review': '提交评论',
+    'reader.prev': '← 上一章', 'reader.next': '下一章 →'
+  },
+  ja: {
+    'nav.home': 'ホーム', 'nav.explore': '物語を探す', 'nav.library': 'マイライブラリ', 'nav.write': '物語を書く',
+    'nav.back_dashboard': '← ダッシュボードに戻る', 'nav.back_library': '← ライブラリに戻る',
+    'index.heading': 'rob13 にログイン', 'index.sub': 'アカウント情報でログインするか、ソーシャルログインを利用してください。',
+    'index.google': 'Google で続ける', 'index.apple': 'Apple で続ける', 'index.or': 'または',
+    'index.email_label': 'メールまたは電話番号', 'index.password_label': 'パスワード',
+    'index.remember': 'ログイン状態を保持', 'index.forgot': 'パスワードをお忘れですか？', 'index.signin': 'ログイン',
+    'index.signup_prompt': 'rob13 は初めてですか？', 'index.signup_link': 'アカウント作成',
+    'signup.heading': 'アカウントを作成', 'signup.sub': '安全なプロフィールと簡単な登録で rob13 を始めましょう。',
+    'signup.fullname': 'お名前', 'signup.email_label': 'メールまたは電話番号',
+    'signup.password': 'パスワードを作成', 'signup.confirm': 'パスワードを確認',
+    'signup.terms': '利用規約とプライバシーポリシーに同意します', 'signup.submit': 'アカウントを作成',
+    'signup.login_prompt': 'すでにアカウントをお持ちですか？', 'signup.login_link': 'ログイン',
+    'forgot.heading': 'パスワードをリセット', 'forgot.sub': 'メールまたは電話番号を入力すると、リセット用リンクをお送りします。',
+    'forgot.label': 'メールまたは電話番号', 'forgot.submit': 'リンクを送信', 'forgot.back': '戻る:',
+    'forgot.back_link': 'ログイン',
+    'createuser.heading': 'プロフィールを設定', 'createuser.sub': 'ユーザー名、自己紹介、好みで rob13 アカウントをカスタマイズしましょう。',
+    'createuser.username': 'ユーザー名', 'createuser.bio': '自己紹介', 'createuser.role': '役割',
+    'createuser.genres': '好きなジャンル', 'createuser.status': '執筆ステータス', 'createuser.submit': '設定を完了してホームへ',
+    'createuser.activity': 'あなたの活動',
+    'createstory.heading': '物語を作成', 'createstory.sub': '世界観とトーンを決め、次の章のための表紙を用意しましょう。',
+    'createstory.title': '物語のタイトル', 'createstory.genres': 'ジャンル（複数選択可）', 'createstory.language': '言語',
+    'createstory.tags': '物語のタグ', 'createstory.description': '概要', 'createstory.cover': '表紙',
+    'createstory.cancel': 'キャンセル / ダッシュボードに戻る', 'createstory.submit': '物語を作成',
+    'home.welcome': 'おかえりなさい', 'home.hero_h1': 'rob13 におかえりなさい！次の物語を書く準備はできましたか？',
+    'home.hero_sub': '人気の物語を発見し、作家とつながり、次の章を発表しましょう。',
+    'home.hero_cta': '新しい物語を作成', 'home.trending_label': '人気の物語', 'home.trending_h2': '読者に人気の作品',
+    'home.search_placeholder': 'タイトル、作者、キーワードで検索...',
+    'home.sort_newest': '新着順', 'home.sort_popular': '人気順', 'home.sort_rated': '評価が高い順', 'home.sort_updated': '最近更新',
+    'home.authors_label': 'アクティブな作家', 'home.authors_h2': '今執筆中のコミュニティ',
+    'library.label': 'マイライブラリ', 'library.h2': '読んでいるもの・書いているものすべて',
+    'library.tab_continue': '続きを読む', 'library.tab_mystories': '自分の物語',
+    'library.tab_favorites': 'お気に入り', 'library.tab_drafts': '下書きと執筆中',
+    'editor.save_draft': '下書きを保存', 'editor.publish': '章を公開', 'editor.characters': '📇 キャラクター',
+    'editor.ai_title': '🧠 rob13 AI アシスタント', 'editor.run_pipeline': '🔄 自動AIパイプラインを実行',
+    'editor.tab_writer': '✍️ ライター', 'editor.tab_idea': '💡 章のアイデア', 'editor.tab_plot': '🧩 プロットチェッカー',
+    'editor.tab_dialogue': '💬 会話コーチ', 'editor.tab_character': '🎭 キャラクター専門家',
+    'editor.tab_lore': '🌍 世界観マスター', 'editor.tab_reader': '📖 読者レビュー', 'editor.tab_score': '⭐ 章の評価',
+    'editor.generate_idea': 'アイデアから章を生成', 'editor.translate': '🌐 章を翻訳',
+    'reader.rate_chapter': 'この章を評価', 'reader.submit_review': 'レビューを送信',
+    'reader.prev': '← 前の章', 'reader.next': '次の章 →'
+  },
+  ko: {
+    'nav.home': '홈', 'nav.explore': '이야기 탐색', 'nav.library': '내 서재', 'nav.write': '이야기 쓰기',
+    'nav.back_dashboard': '← 대시보드로 돌아가기', 'nav.back_library': '← 서재로 돌아가기',
+    'index.heading': 'rob13 로그인', 'index.sub': '자격 증명으로 로그인하거나 소셜 계정으로 계속하세요.',
+    'index.google': 'Google로 계속하기', 'index.apple': 'Apple로 계속하기', 'index.or': '또는',
+    'index.email_label': '이메일 또는 전화번호', 'index.password_label': '비밀번호',
+    'index.remember': '로그인 상태 유지', 'index.forgot': '비밀번호를 잊으셨나요?', 'index.signin': '로그인',
+    'index.signup_prompt': 'rob13이 처음이신가요?', 'index.signup_link': '계정 만들기',
+    'signup.heading': '계정 만들기', 'signup.sub': '안전한 프로필과 빠른 가입으로 rob13 여정을 시작하세요.',
+    'signup.fullname': '이름', 'signup.email_label': '이메일 또는 전화번호',
+    'signup.password': '비밀번호 만들기', 'signup.confirm': '비밀번호 확인',
+    'signup.terms': '이용약관 및 개인정보 처리방침에 동의합니다', 'signup.submit': '계정 만들기',
+    'signup.login_prompt': '이미 계정이 있으신가요?', 'signup.login_link': '로그인',
+    'forgot.heading': '비밀번호 재설정', 'forgot.sub': '이메일 또는 전화번호를 입력하면 재설정 링크를 보내드립니다.',
+    'forgot.label': '이메일 또는 전화번호', 'forgot.submit': '재설정 링크 보내기', 'forgot.back': '돌아가기:',
+    'forgot.back_link': '로그인',
+    'createuser.heading': '프로필 설정', 'createuser.sub': '사용자 이름, 소개, 취향으로 rob13 계정을 개인화하세요.',
+    'createuser.username': '사용자 이름', 'createuser.bio': '소개', 'createuser.role': '역할',
+    'createuser.genres': '좋아하는 장르', 'createuser.status': '작가 상태', 'createuser.submit': '설정 완료 후 홈으로',
+    'createuser.activity': '내 활동',
+    'createstory.heading': '이야기 만들기', 'createstory.sub': '세계관과 톤을 정하고, 다음 장을 위한 표지를 준비하세요.',
+    'createstory.title': '이야기 제목', 'createstory.genres': '장르 (하나 이상 선택)', 'createstory.language': '언어',
+    'createstory.tags': '이야기 태그', 'createstory.description': '설명', 'createstory.cover': '책 표지',
+    'createstory.cancel': '취소 / 대시보드로 돌아가기', 'createstory.submit': '이야기 만들기',
+    'home.welcome': '다시 오신 것을 환영합니다', 'home.hero_h1': 'rob13에 다시 오신 것을 환영합니다! 다음 이야기를 쓸 준비가 되셨나요?',
+    'home.hero_sub': '인기 이야기를 발견하고, 작가와 소통하며, 다음 장을 발행하세요.',
+    'home.hero_cta': '새 이야기 만들기', 'home.trending_label': '인기 이야기', 'home.trending_h2': '독자들이 사랑하는 작품',
+    'home.search_placeholder': '제목, 작가 또는 키워드로 검색...',
+    'home.sort_newest': '최신순', 'home.sort_popular': '인기순', 'home.sort_rated': '평점순', 'home.sort_updated': '최근 업데이트순',
+    'home.authors_label': '활동 중인 작가', 'home.authors_h2': '지금 창작 중인 커뮤니티',
+    'library.label': '내 서재', 'library.h2': '읽고 쓰는 모든 것',
+    'library.tab_continue': '계속 읽기', 'library.tab_mystories': '내 이야기',
+    'library.tab_favorites': '즐겨찾기', 'library.tab_drafts': '초안 및 진행 중',
+    'editor.save_draft': '초안 저장', 'editor.publish': '장 발행', 'editor.characters': '📇 캐릭터',
+    'editor.ai_title': '🧠 rob13 AI 어시스턴트', 'editor.run_pipeline': '🔄 자동 AI 파이프라인 실행',
+    'editor.tab_writer': '✍️ 작가', 'editor.tab_idea': '💡 챕터 아이디어', 'editor.tab_plot': '🧩 플롯 검사기',
+    'editor.tab_dialogue': '💬 대화 코치', 'editor.tab_character': '🎭 캐릭터 전문가',
+    'editor.tab_lore': '🌍 세계관 마스터', 'editor.tab_reader': '📖 독자 리뷰', 'editor.tab_score': '⭐ 챕터 점수',
+    'editor.generate_idea': '아이디어로 챕터 생성', 'editor.translate': '🌐 챕터 번역',
+    'reader.rate_chapter': '이 챕터 평가하기', 'reader.submit_review': '리뷰 제출',
+    'reader.prev': '← 이전 챕터', 'reader.next': '다음 챕터 →'
+  },
+  hi: {
+    'nav.home': 'होम', 'nav.explore': 'कहानियाँ खोजें', 'nav.library': 'मेरी लाइब्रेरी', 'nav.write': 'कहानी लिखें',
+    'nav.back_dashboard': '← डैशबोर्ड पर वापस जाएँ', 'nav.back_library': '← लाइब्रेरी पर वापस जाएँ',
+    'index.heading': 'rob13 में साइन इन करें', 'index.sub': 'अपनी जानकारी से लॉगिन करें या सोशल प्रोवाइडर से जारी रखें।',
+    'index.google': 'Google के साथ जारी रखें', 'index.apple': 'Apple के साथ जारी रखें', 'index.or': 'या',
+    'index.email_label': 'ईमेल या फ़ोन नंबर', 'index.password_label': 'पासवर्ड',
+    'index.remember': 'मुझे याद रखें', 'index.forgot': 'पासवर्ड भूल गए?', 'index.signin': 'साइन इन करें',
+    'index.signup_prompt': 'rob13 पर नए हैं?', 'index.signup_link': 'खाता बनाएँ',
+    'signup.heading': 'अपना खाता बनाएँ', 'signup.sub': 'सुरक्षित प्रोफ़ाइल और तेज़ साइनअप के साथ rob13 यात्रा शुरू करें।',
+    'signup.fullname': 'पूरा नाम', 'signup.email_label': 'ईमेल या फ़ोन नंबर',
+    'signup.password': 'पासवर्ड बनाएँ', 'signup.confirm': 'पासवर्ड की पुष्टि करें',
+    'signup.terms': 'मैं नियम और गोपनीयता नीति से सहमत हूँ', 'signup.submit': 'मेरा खाता बनाएँ',
+    'signup.login_prompt': 'पहले से खाता है?', 'signup.login_link': 'साइन इन करें',
+    'forgot.heading': 'पासवर्ड रीसेट करें', 'forgot.sub': 'अपना ईमेल या फ़ोन नंबर डालें, हम आपको रीसेट लिंक भेजेंगे।',
+    'forgot.label': 'ईमेल या फ़ोन नंबर', 'forgot.submit': 'लिंक भेजें', 'forgot.back': 'वापस जाएँ:',
+    'forgot.back_link': 'साइन इन',
+    'createuser.heading': 'अपनी प्रोफ़ाइल सेट करें', 'createuser.sub': 'यूज़रनेम, बायो और पसंद के साथ अपना rob13 खाता निजीकृत करें।',
+    'createuser.username': 'यूज़रनेम', 'createuser.bio': 'बायो', 'createuser.role': 'भूमिका',
+    'createuser.genres': 'पसंदीदा शैलियाँ', 'createuser.status': 'लेखक स्थिति', 'createuser.submit': 'सेटअप पूरा करें और होम पर जाएँ',
+    'createuser.activity': 'आपकी गतिविधि',
+    'createstory.heading': 'अपनी कहानी बनाएँ', 'createstory.sub': 'अपनी दुनिया, टोन तय करें, और अगले अध्याय के लिए कवर तैयार करें।',
+    'createstory.title': 'कहानी का शीर्षक', 'createstory.genres': 'शैलियाँ (एक या अधिक चुनें)', 'createstory.language': 'भाषा',
+    'createstory.tags': 'कहानी के टैग', 'createstory.description': 'विवरण', 'createstory.cover': 'पुस्तक कवर',
+    'createstory.cancel': 'रद्द करें / डैशबोर्ड पर वापस जाएँ', 'createstory.submit': 'कहानी बनाएँ',
+    'home.welcome': 'वापसी पर स्वागत है', 'home.hero_h1': 'rob13 में वापसी पर स्वागत है! अगली कहानी लिखने के लिए तैयार हैं?',
+    'home.hero_sub': 'लोकप्रिय कहानियाँ खोजें, लेखकों से जुड़ें, और अपना अगला अध्याय प्रकाशित करें।',
+    'home.hero_cta': 'नई कहानी बनाएँ', 'home.trending_label': 'लोकप्रिय कहानियाँ', 'home.trending_h2': 'पाठकों की पसंद',
+    'home.search_placeholder': 'शीर्षक, लेखक या कीवर्ड से खोजें...',
+    'home.sort_newest': 'सबसे नई', 'home.sort_popular': 'सबसे लोकप्रिय', 'home.sort_rated': 'शीर्ष रेटेड', 'home.sort_updated': 'हाल में अपडेट',
+    'home.authors_label': 'सक्रिय लेखक', 'home.authors_h2': 'समुदाय अभी लिख रहा है',
+    'library.label': 'मेरी लाइब्रेरी', 'library.h2': 'आप जो कुछ पढ़ और लिख रहे हैं',
+    'library.tab_continue': 'पढ़ना जारी रखें', 'library.tab_mystories': 'मेरी कहानियाँ',
+    'library.tab_favorites': 'पसंदीदा', 'library.tab_drafts': 'ड्राफ़्ट और प्रगति में',
+    'editor.save_draft': 'ड्राफ़्ट सहेजें', 'editor.publish': 'अध्याय प्रकाशित करें', 'editor.characters': '📇 पात्र',
+    'editor.ai_title': '🧠 rob13 AI सहायक', 'editor.run_pipeline': '🔄 ऑटो AI पाइपलाइन चलाएँ',
+    'editor.tab_writer': '✍️ लेखक', 'editor.tab_idea': '💡 अध्याय विचार', 'editor.tab_plot': '🧩 प्लॉट चेकर',
+    'editor.tab_dialogue': '💬 संवाद कोच', 'editor.tab_character': '🎭 पात्र विशेषज्ञ',
+    'editor.tab_lore': '🌍 लोर मास्टर', 'editor.tab_reader': '📖 पाठक समीक्षा', 'editor.tab_score': '⭐ अध्याय स्कोर',
+    'editor.generate_idea': 'विचार से अध्याय बनाएँ', 'editor.translate': '🌐 अध्याय अनुवाद करें',
+    'reader.rate_chapter': 'इस अध्याय को रेट करें', 'reader.submit_review': 'समीक्षा जमा करें',
+    'reader.prev': '← पिछला अध्याय', 'reader.next': 'अगला अध्याय →'
+  },
+  tr: {
+    'nav.home': 'Ana Sayfa', 'nav.explore': 'Hikayeleri Keşfet', 'nav.library': 'Kitaplığım', 'nav.write': 'Hikaye Yaz',
+    'nav.back_dashboard': '← Panele Dön', 'nav.back_library': '← Kitaplığa Dön',
+    'index.heading': "rob13'e Giriş Yap", 'index.sub': 'Bilgilerinle giriş yap veya sosyal hesapla devam et.',
+    'index.google': "Google ile Devam Et", 'index.apple': 'Apple ile Devam Et', 'index.or': 'VEYA',
+    'index.email_label': 'E-posta veya Telefon Numarası', 'index.password_label': 'Şifre',
+    'index.remember': 'Beni hatırla', 'index.forgot': 'Şifrenizi mi unuttunuz?', 'index.signin': 'Giriş Yap',
+    'index.signup_prompt': "rob13'de yeni misin?", 'index.signup_link': 'Hesap Oluştur',
+    'signup.heading': 'Hesabını Oluştur', 'signup.sub': "Güvenli bir profil ve hızlı kayıtla rob13 yolculuğuna başla.",
+    'signup.fullname': 'Ad Soyad', 'signup.email_label': 'E-posta veya Telefon Numarası',
+    'signup.password': 'Şifre Oluştur', 'signup.confirm': 'Şifreyi Onayla',
+    'signup.terms': 'Koşulları ve Gizlilik Politikasını kabul ediyorum', 'signup.submit': 'Hesabımı Oluştur',
+    'signup.login_prompt': 'Zaten hesabın var mı?', 'signup.login_link': 'Giriş Yap',
+    'forgot.heading': 'Şifreyi Sıfırla', 'forgot.sub': 'E-postanı veya telefon numaranı gir, sana bir sıfırlama bağlantısı gönderelim.',
+    'forgot.label': 'E-posta veya Telefon Numarası', 'forgot.submit': 'Bağlantı Gönder', 'forgot.back': 'Geri dön:',
+    'forgot.back_link': 'Giriş Yap',
+    'createuser.heading': 'Profilini Ayarla', 'createuser.sub': 'Kullanıcı adı, biyografi ve tercihlerle rob13 hesabını kişiselleştir.',
+    'createuser.username': 'Kullanıcı Adı', 'createuser.bio': 'Biyografi', 'createuser.role': 'Rol',
+    'createuser.genres': 'Favori Türler', 'createuser.status': 'Yazar Durumu', 'createuser.submit': 'Kurulumu Tamamla ve Ana Sayfaya Git',
+    'createuser.activity': 'Aktiviten',
+    'createstory.heading': 'Hikayeni Oluştur', 'createstory.sub': 'Dünyanı ve tonunu belirle, bir sonraki bölüm için kapak hazırla.',
+    'createstory.title': 'Hikaye Başlığı', 'createstory.genres': 'Türler (bir veya daha fazla seç)', 'createstory.language': 'Dil',
+    'createstory.tags': 'Hikaye Etiketleri', 'createstory.description': 'Açıklama', 'createstory.cover': 'Kitap Kapağı',
+    'createstory.cancel': 'İptal / Panele Dön', 'createstory.submit': 'Hikaye Oluştur',
+    'home.welcome': 'Tekrar hoş geldin', 'home.hero_h1': "rob13'e tekrar hoş geldin! Yeni hikayen için hazır mısın?",
+    'home.hero_sub': 'Popüler hikayeleri keşfet, yazarlarla bağlantı kur ve bir sonraki bölümünü yayınla.',
+    'home.hero_cta': 'Yeni Hikaye Oluştur', 'home.trending_label': 'Popüler Hikayeler', 'home.trending_h2': 'Okuyucuların sevdiği',
+    'home.search_placeholder': 'Başlık, yazar veya anahtar kelimeyle ara...',
+    'home.sort_newest': 'En Yeni', 'home.sort_popular': 'En Popüler', 'home.sort_rated': 'En Yüksek Puanlı', 'home.sort_updated': 'Son Güncellenen',
+    'home.authors_label': 'Aktif Yazarlar', 'home.authors_h2': 'Topluluk şu anda yazıyor',
+    'library.label': 'Kitaplığım', 'library.h2': 'Okuduğun ve yazdığın her şey',
+    'library.tab_continue': 'Okumaya Devam Et', 'library.tab_mystories': 'Hikayelerim',
+    'library.tab_favorites': 'Favoriler', 'library.tab_drafts': 'Taslaklar ve Devam Edenler',
+    'editor.save_draft': 'Taslağı Kaydet', 'editor.publish': 'Bölümü Yayınla', 'editor.characters': '📇 Karakterler',
+    'editor.ai_title': '🧠 rob13 AI Asistanı', 'editor.run_pipeline': '🔄 Otomatik AI Sürecini Çalıştır',
+    'editor.tab_writer': '✍️ Yazar', 'editor.tab_idea': '💡 Bölüm Fikri', 'editor.tab_plot': '🧩 Kurgu Kontrolcüsü',
+    'editor.tab_dialogue': '💬 Diyalog Koçu', 'editor.tab_character': '🎭 Karakter Uzmanı',
+    'editor.tab_lore': '🌍 Dünya Ustası', 'editor.tab_reader': '📖 Okuyucu Yorumu', 'editor.tab_score': '⭐ Bölüm Puanı',
+    'editor.generate_idea': 'Fikirden Bölüm Oluştur', 'editor.translate': '🌐 Bölümü Çevir',
+    'reader.rate_chapter': 'Bu bölümü puanla', 'reader.submit_review': 'Yorumu Gönder',
+    'reader.prev': '← Önceki Bölüm', 'reader.next': 'Sonraki Bölüm →'
+  },
+  nl: {
+    'nav.home': 'Home', 'nav.explore': 'Verhalen Ontdekken', 'nav.library': 'Mijn Bibliotheek', 'nav.write': 'Verhaal Schrijven',
+    'nav.back_dashboard': '← Terug naar Dashboard', 'nav.back_library': '← Terug naar Bibliotheek',
+    'index.heading': 'Inloggen bij rob13', 'index.sub': 'Log in met je gegevens of ga verder met een sociale provider.',
+    'index.google': 'Doorgaan met Google', 'index.apple': 'Doorgaan met Apple', 'index.or': 'OF',
+    'index.email_label': 'E-mail of telefoonnummer', 'index.password_label': 'Wachtwoord',
+    'index.remember': 'Onthoud mij', 'index.forgot': 'Wachtwoord vergeten?', 'index.signin': 'Inloggen',
+    'index.signup_prompt': 'Nieuw bij rob13?', 'index.signup_link': 'Account aanmaken',
+    'signup.heading': 'Maak je account aan', 'signup.sub': 'Begin je rob13-reis met een veilig profiel en snelle registratie.',
+    'signup.fullname': 'Volledige naam', 'signup.email_label': 'E-mail of telefoonnummer',
+    'signup.password': 'Wachtwoord aanmaken', 'signup.confirm': 'Bevestig wachtwoord',
+    'signup.terms': 'Ik ga akkoord met de Voorwaarden en het Privacybeleid', 'signup.submit': 'Mijn account aanmaken',
+    'signup.login_prompt': 'Heb je al een account?', 'signup.login_link': 'Inloggen',
+    'forgot.heading': 'Wachtwoord resetten', 'forgot.sub': 'Voer je e-mail of telefoonnummer in en we sturen een resetlink.',
+    'forgot.label': 'E-mail of telefoonnummer', 'forgot.submit': 'Link versturen', 'forgot.back': 'Terug naar',
+    'forgot.back_link': 'Inloggen',
+    'createuser.heading': 'Stel je profiel in', 'createuser.sub': 'Personaliseer je rob13-account met een gebruikersnaam, bio en voorkeuren.',
+    'createuser.username': 'Gebruikersnaam', 'createuser.bio': 'Bio', 'createuser.role': 'Rol',
+    'createuser.genres': 'Favoriete genres', 'createuser.status': 'Auteursstatus', 'createuser.submit': 'Voltooien en naar Home',
+    'createuser.activity': 'Jouw activiteit',
+    'createstory.heading': 'Maak je verhaal', 'createstory.sub': 'Bepaal je wereld en toon, en maak een cover voor je volgende hoofdstuk.',
+    'createstory.title': 'Verhaaltitel', 'createstory.genres': "Genres (kies er één of meer)", 'createstory.language': 'Taal',
+    'createstory.tags': 'Verhaaltags', 'createstory.description': 'Beschrijving', 'createstory.cover': 'Boekomslag',
+    'createstory.cancel': 'Annuleren / Terug naar Dashboard', 'createstory.submit': 'Verhaal aanmaken',
+    'home.welcome': 'Welkom terug', 'home.hero_h1': 'Welkom terug bij rob13! Klaar voor je volgende verhaal?',
+    'home.hero_sub': 'Ontdek populaire verhalen, maak contact met auteurs en publiceer je volgende hoofdstuk.',
+    'home.hero_cta': 'Nieuw verhaal maken', 'home.trending_label': 'Populaire verhalen', 'home.trending_h2': 'Wat lezers geweldig vinden',
+    'home.search_placeholder': 'Zoek op titel, auteur of trefwoord...',
+    'home.sort_newest': 'Nieuwste', 'home.sort_popular': 'Meest populair', 'home.sort_rated': 'Best beoordeeld', 'home.sort_updated': 'Recent bijgewerkt',
+    'home.authors_label': 'Actieve auteurs', 'home.authors_h2': 'De community schrijft nu',
+    'library.label': 'Mijn Bibliotheek', 'library.h2': 'Alles wat je leest en schrijft',
+    'library.tab_continue': 'Verder lezen', 'library.tab_mystories': 'Mijn verhalen',
+    'library.tab_favorites': 'Favorieten', 'library.tab_drafts': 'Concepten & in uitvoering',
+    'editor.save_draft': 'Concept opslaan', 'editor.publish': 'Hoofdstuk publiceren', 'editor.characters': '📇 Personages',
+    'editor.ai_title': '🧠 rob13 AI-assistent', 'editor.run_pipeline': '🔄 Automatische AI uitvoeren',
+    'editor.tab_writer': '✍️ Schrijver', 'editor.tab_idea': '💡 Hoofdstukidee', 'editor.tab_plot': '🧩 Plotcontrole',
+    'editor.tab_dialogue': '💬 Dialoogcoach', 'editor.tab_character': '🎭 Personage-expert',
+    'editor.tab_lore': '🌍 Wereldmeester', 'editor.tab_reader': '📖 Lezersrecensie', 'editor.tab_score': '⭐ Hoofdstukscore',
+    'editor.generate_idea': 'Hoofdstuk genereren uit idee', 'editor.translate': '🌐 Hoofdstuk vertalen',
+    'reader.rate_chapter': 'Beoordeel dit hoofdstuk', 'reader.submit_review': 'Recensie versturen',
+    'reader.prev': '← Vorig hoofdstuk', 'reader.next': 'Volgend hoofdstuk →'
+  }
+};
+
+function rob13T(key) {
+  const dict = ROB13_TRANSLATIONS[rob13GetLanguage()] || ROB13_TRANSLATIONS.en;
+  return dict[key] !== undefined ? dict[key] : key;
+}
+
+function rob13GetLanguage() {
+  return localStorage.getItem('rob13_lang') || 'en';
+}
+
+function rob13LangMeta(code) {
+  return ROB13_LANGUAGES.find(l => l.code === code) || ROB13_LANGUAGES[0];
+}
+
+function rob13ApplyTranslations() {
+  const lang = rob13GetLanguage();
+  const dict = ROB13_TRANSLATIONS[lang] || ROB13_TRANSLATIONS.en;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
+  });
+}
+
+function rob13SetLanguage(code) {
+  const meta = rob13LangMeta(code);
+  localStorage.setItem('rob13_lang', meta.code);
+  document.documentElement.setAttribute('lang', meta.code);
+  document.documentElement.setAttribute('dir', meta.dir);
+  rob13ApplyTranslations();
+  document.querySelectorAll('.lang-switcher-option').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === meta.code);
+  });
+  const menu = document.getElementById('lang-switcher-menu');
+  if (menu) menu.hidden = true;
+}
+
+function rob13InjectLangSwitcher() {
+  const host = document.querySelector('.top-nav .user-badge')
+    || document.querySelector('.top-nav-inline')
+    || document.querySelector('.brand-header');
+
+  const wrap = document.createElement('div');
+  wrap.className = 'lang-switcher';
+  const current = rob13LangMeta(rob13GetLanguage());
+  wrap.innerHTML = `
+    <button type="button" class="lang-switcher-button" id="lang-switcher-btn">🌐 ${current.label}</button>
+    <div class="lang-switcher-menu" id="lang-switcher-menu" hidden>
+      ${ROB13_LANGUAGES.map(l => `<button type="button" class="lang-switcher-option${l.code === current.code ? ' active' : ''}" data-lang="${l.code}">${l.label}</button>`).join('')}
+    </div>
+  `;
+
+  if (host) host.appendChild(wrap);
+  else {
+    wrap.style.position = 'fixed';
+    wrap.style.top = '14px';
+    wrap.style.right = '14px';
+    wrap.style.zIndex = '30';
+    document.body.appendChild(wrap);
+  }
+
+  document.getElementById('lang-switcher-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const menu = document.getElementById('lang-switcher-menu');
+    menu.hidden = !menu.hidden;
+  });
+  wrap.querySelectorAll('.lang-switcher-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      rob13SetLanguage(btn.dataset.lang);
+      document.getElementById('lang-switcher-btn').textContent = '🌐 ' + rob13LangMeta(btn.dataset.lang).label;
+    });
+  });
+  document.addEventListener('click', () => {
+    const menu = document.getElementById('lang-switcher-menu');
+    if (menu) menu.hidden = true;
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const meta = rob13LangMeta(rob13GetLanguage());
+  document.documentElement.setAttribute('lang', meta.code);
+  document.documentElement.setAttribute('dir', meta.dir);
+  rob13ApplyTranslations();
+  rob13InjectLangSwitcher();
+});
+
+</script>
+<script>
+/* rob13-auth.js
+   Real authentication via Supabase Auth — replaces the old fake client-side
+   "check a hardcoded list of taken usernames" simulation. Loaded via a plain
+   <script src> tag after the Supabase JS SDK (loaded from a CDN — see the
+   <script> tag this file expects in <head>).
+
+   Fill in your project's values below (Project Settings -> API in the
+   Supabase dashboard). The anon key is SAFE to expose in frontend code —
+   unlike the Gemini API key, it's specifically designed to be public and is
+   only as powerful as your Row Level Security policies allow (see
+   supabase_schema.sql). This is a real, intentional distinction, not a
+   contradiction of the "never expose secrets client-side" rule that applies
+   to the Gemini key.
+*/
+
+const SUPABASE_URL = 'https://zrqayjoowvqiphzworzh.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpycWF5am9vd3ZxaXBoendvcnpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYwNzkwMTcsImV4cCI6MjEwMTY1NTAxN30.qbksnM4UeHR0Ds56VE2y11CVS9_0_BOL7O_m70A1NR0';
+
+let rob13SupabaseClient = null;
+function rob13GetSupabaseClient() {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+  if (!rob13SupabaseClient && window.supabase) {
+    rob13SupabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+  return rob13SupabaseClient;
+}
+
+// Returns { user, session } or null if not signed in.
+async function rob13GetSession() {
+  const client = rob13GetSupabaseClient();
+  if (!client) return null;
+  const { data } = await client.auth.getSession();
+  return data.session ? { user: data.session.user, session: data.session } : null;
+}
+
+// Returns { ok: true, needsEmailConfirmation } or { ok: false, error }
+// needsEmailConfirmation is true when Supabase's "Confirm email" setting is
+// ON: the user row is created, but no session comes back until they click
+// the link in their inbox. Without checking this, the UI used to silently
+// bounce straight to create-user.html, which would just redirect back to
+// sign-in again since there's no session yet — looking like signup "did
+// nothing." Callers should show a "check your email" message when this is true.
+async function rob13SignUp(email, password) {
+  const client = rob13GetSupabaseClient();
+  if (!client) return { ok: false, error: 'Auth is not configured yet — SUPABASE_URL/SUPABASE_ANON_KEY are empty in rob13-auth.js.' };
+
+  const { data, error } = await client.auth.signUp({ email, password });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, user: data.user, needsEmailConfirmation: !data.session };
+}
+
+// Returns { ok: true } or { ok: false, error }
+async function rob13SignIn(email, password) {
+  const client = rob13GetSupabaseClient();
+  if (!client) return { ok: false, error: 'Auth is not configured yet — SUPABASE_URL/SUPABASE_ANON_KEY are empty in rob13-auth.js.' };
+
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error) return { ok: false, error: error.message };
+
+  // Merge cloud-saved streak/reading-minutes with whatever's in this
+  // browser's localStorage on every sign-in ("...or connects to their
+  // account" -- the other trigger point for the stats sync, alongside
+  // finishing a chapter in reader.html). Fire-and-forget: login should never
+  // be blocked or slowed down by this.
+  rob13MergeReadingStatsOnLogin();
+
+  return { ok: true, user: data.user };
+}
+
+// Reconciles localStorage's streak/reading-minutes against the cloud copy on
+// profiles, taking the higher value for each so switching devices only ever
+// catches a user's stats up, never rolls them backward. Safe to call even if
+// rob13-db.js hasn't loaded yet on some page, or the profile row has no
+// stats saved yet.
+async function rob13MergeReadingStatsOnLogin() {
+  if (typeof rob13DB === 'undefined') return;
+  try {
+    const { data: cloud } = await rob13DB.getMyReadingStats();
+    const localStreak = parseInt(localStorage.getItem('rob13_streak') || '0', 10);
+    const localMinutes = parseInt(localStorage.getItem('rob13_reading_minutes') || '0', 10);
+    const mergedStreak = Math.max(localStreak, (cloud && cloud.streak) || 0);
+    const mergedMinutes = Math.max(localMinutes, (cloud && cloud.reading_minutes) || 0);
+
+    localStorage.setItem('rob13_streak', String(mergedStreak));
+    localStorage.setItem('rob13_reading_minutes', String(mergedMinutes));
+
+    await rob13DB.syncReadingStats({ streak: mergedStreak, readingMinutes: mergedMinutes });
+  } catch (err) {
+    console.error('rob13MergeReadingStatsOnLogin failed:', err);
+  }
+}
+
+// Sends a password-reset email. The link inside it brings the user back to
+// reset-password.html with a temporary recovery session already active.
+async function rob13ResetPasswordForEmail(email) {
+  const client = rob13GetSupabaseClient();
+  if (!client) return { ok: false, error: 'Auth is not configured yet.' };
+
+  const redirectTo = window.location.origin + window.location.pathname.replace(/forgot-password\.html$/, '') + 'reset-password.html';
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+// Called on reset-password.html once the user has clicked the emailed link
+// and set a new password. Requires an active recovery session (Supabase sets
+// this automatically when the page loads from that email link).
+async function rob13UpdatePassword(newPassword) {
+  const client = rob13GetSupabaseClient();
+  if (!client) return { ok: false, error: 'Auth is not configured yet.' };
+
+  const { error } = await client.auth.updateUser({ password: newPassword });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+async function rob13SignOut() {
+  const client = rob13GetSupabaseClient();
+  if (!client) return;
+  await client.auth.signOut();
+}
+
+// For sending authenticated requests to the Gemini proxy Edge Function —
+// this is what makes the AI quota tied to a real account instead of a
+// browser-local counter.
+async function rob13GetAuthHeader() {
+  const session = await rob13GetSession();
+  if (!session) return null;
+  return 'Bearer ' + session.session.access_token;
+}
+
+// Simple route guard: call this at the top of any page that requires being
+// signed in. Redirects to index.html if there's no active session.
+async function rob13RequireAuth() {
+  const session = await rob13GetSession();
+  if (!session) {
+    window.location.href = 'index.html';
+    return null;
+  }
+  return session;
+}
+
+</script>
+<script>
+/* rob13-db.js
+   Live, multi-user data layer backed by Supabase Postgres (see
+   supabase_schema.sql). Replaces the localStorage-based story/library
+   functions that used to live in rob13-data.js.
+
+   Loaded after rob13-auth.js (needs rob13GetSupabaseClient()) and after
+   rob13-data.js (reuses rob13ComputeStoryStatus, rob13EscapeHtml, etc. —
+   those pure helper functions stay as they were, only the storage layer
+   changes).
+
+   What's still localStorage, on purpose:
+   - rob13_draft (unpublished chapter draft, before it's ever sent to the DB)
+   - rob13_lang (pure UI preference, not user data)
+   - rob13_current_story_id (a same-tab session hint, not data)
+*/
+
+// ---------- Stories & chapters ----------
+
+// Fetches every published story, each chapter, and every rating, live from
+// the database. This is what makes a story published on one device show up
+// immediately for a reader on a completely different device — there is no
+// browser-local cache being read here at all.
+async function rob13FetchAllStoriesLive() {
+  const client = rob13GetSupabaseClient();
+  if (!client) return [];
+
+  const { data, error } = await client
+    .from('stories')
+    .select('*, profiles(username), chapters(id, title, content, published_at), ratings(rating)')
+    .order('updated_at', { ascending: false });
+
+  if (error) { console.error('rob13FetchAllStoriesLive failed:', error); return []; }
+  return data.map(rob13NormalizeStoryRow);
+}
+
+async function rob13FetchStoryByIdLive(storyId) {
+  const client = rob13GetSupabaseClient();
+  if (!client || !storyId) return null;
+
+  const { data, error } = await client
+    .from('stories')
+    .select('*, profiles(username), chapters(id, title, content, published_at), ratings(rating)')
+    .eq('id', storyId)
+    .maybeSingle();
+
+  if (error) { console.error('rob13FetchStoryByIdLive failed:', error); return null; }
+  return data ? rob13NormalizeStoryRow(data) : null;
+}
+
+async function rob13FetchMyStoriesLive() {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return [];
+
+  const { data, error } = await client
+    .from('stories')
+    .select('*, profiles(username), chapters(id, title, content, published_at), ratings(rating)')
+    .eq('author_id', session.user.id)
+    .order('updated_at', { ascending: false });
+
+  if (error) { console.error('rob13FetchMyStoriesLive failed:', error); return []; }
+  return data.map(rob13NormalizeStoryRow);
+}
+
+// Normalizes a raw PostgREST row (nested chapters/ratings/profiles) into the
+// same flat shape the rest of the app's rendering code already expects, so
+// rob13ComputeStoryStatus / rob13StatusBadgeHtml / badge rendering etc. all
+// keep working unchanged.
+function rob13NormalizeStoryRow(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    author: row.profiles ? row.profiles.username : '@unknown',
+    author_id: row.author_id,
+    genres: row.genres || [],
+    tags: row.tags || [],
+    cover: row.cover,
+    manualStatus: row.manual_status,
+    hiatusReturnDate: row.hiatus_return_date,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    chapters: (row.chapters || []).slice().sort((a, b) => new Date(a.published_at) - new Date(b.published_at))
+      .map(c => ({ title: c.title, content: c.content, publishedAt: c.published_at })),
+    ratings: (row.ratings || []).map(r => r.rating),
+    reads: 0 // no view-tracking table yet — see the honesty note in chat
+  };
+}
+
+// Publishes a chapter: creates the story row first if storyId is new,
+// otherwise appends a chapter to the existing one. Returns { ok, storyId, error }.
+async function rob13PublishChapterLive({ storyId, title, chapterTitle, chapterContent, genres, tags }) {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return { ok: false, error: 'You must be signed in to publish.' };
+
+  let realStoryId = storyId;
+  const isNewStory = !realStoryId || realStoryId.startsWith('story_'); // old local-style id from before login
+
+  if (isNewStory) {
+    const { data: newStory, error: storyError } = await client
+      .from('stories')
+      .insert({
+        author_id: session.user.id,
+        title: title || chapterTitle,
+        genres: genres || [],
+        tags: tags || [],
+        cover: rob13PickCover(chapterTitle + Date.now())
+      })
+      .select()
+      .single();
+
+    if (storyError) return { ok: false, error: storyError.message };
+    realStoryId = newStory.id;
+  }
+
+  const { error: chapterError } = await client
+    .from('chapters')
+    .insert({ story_id: realStoryId, title: chapterTitle, content: chapterContent });
+
+  if (chapterError) return { ok: false, error: chapterError.message };
+  return { ok: true, storyId: realStoryId };
+}
+
+// Sets manual status (Completed / Hiatus / back to Automatic). Reuses the
+// exact same rob13ValidateHiatusDate() from rob13-data.js as the single
+// source of truth for the date rule.
+async function rob13SetStoryStatusLive(storyId, manualStatus, hiatusReturnDate) {
+  if (manualStatus === 'hiatus') {
+    const validation = rob13ValidateHiatusDate(hiatusReturnDate);
+    if (!validation.valid) return { ok: false, error: validation.error };
+  }
+
+  const client = rob13GetSupabaseClient();
+  if (!client) return { ok: false, error: 'Not connected.' };
+
+  const { error } = await client
+    .from('stories')
+    .update({
+      manual_status: manualStatus || null,
+      hiatus_return_date: manualStatus === 'hiatus' ? hiatusReturnDate : null
+    })
+    .eq('id', storyId);
+
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+// ---------- Ratings ----------
+
+async function rob13AddRatingLive(storyId, rating, review) {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return { ok: false, error: 'You must be signed in to rate a chapter.' };
+
+  // upsert: a user can only ever have ONE rating row per story (unique
+  // constraint in the schema) — rating again updates their existing rating
+  // instead of creating a duplicate.
+  const { error } = await client
+    .from('ratings')
+    .upsert({ story_id: storyId, user_id: session.user.id, rating, review }, { onConflict: 'story_id,user_id' });
+
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+async function rob13GetMyRatingLive(storyId) {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return null;
+
+  const { data } = await client
+    .from('ratings')
+    .select('rating, review')
+    .eq('story_id', storyId)
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  return data || null;
+}
+
+// ---------- Reading progress ----------
+
+async function rob13GetReadingProgressLive() {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return [];
+
+  const { data, error } = await client
+    .from('reading_progress')
+    .select('story_id, chapter_number, stories(id, title, cover, author_id, profiles(username), chapters(id))')
+    .eq('user_id', session.user.id);
+
+  if (error) { console.error('rob13GetReadingProgressLive failed:', error); return []; }
+  return (data || [])
+    .filter(row => row.stories)
+    .map(row => ({
+      id: row.story_id,
+      chapter: row.chapter_number,
+      story: {
+        id: row.stories.id, title: row.stories.title, cover: row.stories.cover,
+        author: row.stories.profiles ? row.stories.profiles.username : '@unknown',
+        chapters: row.stories.chapters || []
+      }
+    }));
+}
+
+async function rob13SetReadingProgressLive(storyId, chapterNumber) {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return;
+
+  await client
+    .from('reading_progress')
+    .upsert({ user_id: session.user.id, story_id: storyId, chapter_number: chapterNumber, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id,story_id' });
+}
+
+// ---------- Favorites ----------
+
+async function rob13GetFavoritesLive() {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return [];
+
+  const { data, error } = await client
+    .from('favorites')
+    .select('story_id, stories(id, title, cover)')
+    .eq('user_id', session.user.id);
+
+  if (error) { console.error('rob13GetFavoritesLive failed:', error); return []; }
+  return (data || []).filter(row => row.stories).map(row => row.stories);
+}
+
+async function rob13IsFavoriteLive(storyId) {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return false;
+
+  const { data } = await client
+    .from('favorites')
+    .select('story_id')
+    .eq('user_id', session.user.id)
+    .eq('story_id', storyId)
+    .maybeSingle();
+
+  return !!data;
+}
+
+async function rob13ToggleFavoriteLive(storyId) {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return false;
+
+  const isFav = await rob13IsFavoriteLive(storyId);
+  if (isFav) {
+    await client.from('favorites').delete().eq('user_id', session.user.id).eq('story_id', storyId);
+    return false;
+  }
+  await client.from('favorites').insert({ user_id: session.user.id, story_id: storyId });
+  return true;
+}
+
+// ---------- Characters (writing-editor.html only, author-private) ----------
+
+async function rob13GetCharactersLive(storyId) {
+  const client = rob13GetSupabaseClient();
+  if (!client || !storyId) return [];
+
+  const { data, error } = await client
+    .from('characters')
+    .select('*')
+    .eq('story_id', storyId)
+    .order('created_at', { ascending: true });
+
+  if (error) { console.error('rob13GetCharactersLive failed:', error); return []; }
+  return data || [];
+}
+
+async function rob13AddCharacterLive(storyId, character) {
+  const client = rob13GetSupabaseClient();
+  if (!client) return { ok: false, error: 'Not connected.' };
+
+  const { error } = await client.from('characters').insert({
+    story_id: storyId, name: character.name, age: character.age, height: character.height,
+    weight: character.weight, fav_food: character.favFood, hated_food: character.hatedFood, notes: character.notes
+  });
+
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+async function rob13DeleteCharacterLive(characterId) {
+  const client = rob13GetSupabaseClient();
+  if (!client) return;
+  await client.from('characters').delete().eq('id', characterId);
+}
+
+// ---------- Profile ----------
+
+async function rob13GetProfileLive() {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return { username: '@guest', status: 'Reader' };
+
+  const { data } = await client
+    .from('profiles')
+    .select('username, bio, role, status')
+    .eq('id', session.user.id)
+    .maybeSingle();
+
+  return data || { username: '@guest', status: 'Reader' };
+}
+
+async function rob13SaveProfileLive(updates) {
+  const client = rob13GetSupabaseClient();
+  const session = await rob13GetSession();
+  if (!client || !session) return { ok: false, error: 'Not signed in.' };
+
+  const { error } = await client.from('profiles').update(updates).eq('id', session.user.id);
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+// Live version of the old rob13SyncProfileIntoNav — fetches the real signed-in
+// profile and fills in every [data-rob13-username]/[data-rob13-status] element.
+async function rob13SyncProfileIntoNavLive() {
+  const session = await rob13GetSession();
+  if (!session) {
+    document.querySelectorAll('[data-rob13-username]').forEach(el => { el.textContent = 'Not signed in'; });
+    return;
+  }
+  const profile = await rob13GetProfileLive();
+  document.querySelectorAll('[data-rob13-username]').forEach(el => { el.textContent = profile.username; });
+  document.querySelectorAll('[data-rob13-status]').forEach(el => { el.textContent = profile.status || 'Reader'; });
+}
+
+// ---------- Realtime sync ----------
+
+// Subscribes to live changes on stories/chapters/ratings and calls
+// `onChange` whenever anything happens — the simplest correct pattern is
+// "something changed, re-fetch and re-render," rather than trying to
+// hand-patch individual DOM nodes for every possible change type.
+function rob13SubscribeToStoryUpdates(onChange) {
+  const client = rob13GetSupabaseClient();
+  if (!client) return null;
+
+  const channel = client
+    .channel('rob13-story-updates')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'stories' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'chapters' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ratings' }, onChange)
+    .subscribe();
+
+  return channel; // caller should hold onto this and call rob13Unsubscribe(channel) on page teardown if needed
+}
+
+function rob13Unsubscribe(channel) {
+  const client = rob13GetSupabaseClient();
+  if (client && channel) client.removeChannel(channel);
+}
+
+</script>
+<script src="rob13-db.js"></script>
+</head>
+<body>
+  <div class="page-shell home-panel">
+    <div class="background-orbs" aria-hidden="true">
+      <span class="orb orb--cyan"></span>
+      <span class="orb orb--purple"></span>
+    </div>
+
+    <header class="top-nav">
+      <div class="brand-logo" aria-label="rob13">
+        <span class="logo-letter">r</span>
+        <span class="brand-logo__o" aria-hidden="true">o</span>
+        <span class="logo-letter">b13</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="home.html" class="nav-link" data-i18n="nav.home">Home</a>
+        <a href="home.html#discover" class="nav-link" data-i18n="nav.explore">Explore Stories</a>
+        <a href="library.html" class="nav-link active" data-i18n="nav.library">My Library</a>
+        <a href="create-story.html" class="nav-link" data-i18n="nav.write">Write Story</a>
+        <a href="profile.html" class="nav-link" data-i18n="nav.profile">My Profile</a>
+      </nav>
+      <div class="user-badge">
+        <span class="avatar-badge" data-rob13-username>@username</span>
+        <span class="status-chip" data-rob13-status>Active Author</span>
+      </div>
+    </header>
+
+    <main class="home-content">
+      <section class="dashboard-section">
+        <div class="section-header">
+          <div>
+            <p class="section-label" data-i18n="library.label">My Library</p>
+            <h2 data-i18n="library.h2">Everything you're reading and writing</h2>
+          </div>
+        </div>
+
+        <div class="library-tabs" role="tablist">
+          <button type="button" class="library-tab active" data-panel="continue" data-i18n="library.tab_continue">Continue Reading</button>
+          <button type="button" class="library-tab" data-panel="mystories" data-i18n="library.tab_mystories">My Stories</button>
+          <button type="button" class="library-tab" data-panel="favorites" data-i18n="library.tab_favorites">Favorites</button>
+          <button type="button" class="library-tab" data-panel="drafts" data-i18n="library.tab_drafts">Drafts &amp; In Progress</button>
+        </div>
+
+        <div class="library-panel active" id="panel-continue"></div>
+        <div class="library-panel" id="panel-mystories"></div>
+        <div class="library-panel" id="panel-favorites"></div>
+        <div class="library-panel" id="panel-drafts"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    async function renderContinueReading() {
+      const panel = document.getElementById('panel-continue');
+      panel.innerHTML = '<p style="color:#9fcffb;">Loading…</p>';
+      const items = await rob13GetReadingProgressLive();
+
+      if (!items.length) {
+        panel.innerHTML = '<div class="empty-state">Nothing in progress yet. Start reading a story to see it here.</div>';
+        return;
+      }
+      panel.innerHTML = items.map(it => {
+        const total = it.story.chapters.length || 1;
+        const pct = Math.round((it.chapter / total) * 100);
+        return `
+        <div class="continue-card">
+          <div class="continue-cover ${it.story.cover}">${rob13EscapeHtml(it.story.title.slice(0,2).toUpperCase())}</div>
+          <div class="continue-info">
+            <h3>${rob13EscapeHtml(it.story.title)}</h3>
+            <p>by ${rob13EscapeHtml(it.story.author)} — Chapter ${it.chapter} of ${total}</p>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+          <a href="reader.html?id=${encodeURIComponent(it.id)}&chapter=${it.chapter}" class="secondary-button">Resume</a>
+        </div>`;
+      }).join('');
+    }
+
+    async function renderFavorites() {
+      const panel = document.getElementById('panel-favorites');
+      panel.innerHTML = '<p style="color:#9fcffb;">Loading…</p>';
+      const items = await rob13GetFavoritesLive();
+
+      if (!items.length) {
+        panel.innerHTML = '<div class="empty-state">No favorites saved yet. Open a story and tap ★ Favorite to save it here.</div>';
+        return;
+      }
+      panel.innerHTML = `<div class="card-grid story-grid">${items.map(s => `
+        <article class="story-card" onclick="window.location.href='reader.html?id=${encodeURIComponent(s.id)}&chapter=1'" style="cursor:pointer;">
+          <div class="story-cover ${s.cover}">${rob13EscapeHtml(s.title.slice(0,2).toUpperCase())}</div>
+          <div class="story-content">
+            <h3>${rob13EscapeHtml(s.title)}</h3>
+          </div>
+        </article>`).join('')}</div>`;
+    }
+
+    let myStoriesCache = [];
+    async function renderMyStories() {
+      const panel = document.getElementById('panel-mystories');
+      panel.innerHTML = '<p style="color:#9fcffb;">Loading…</p>';
+      const session = await rob13GetSession();
+      if (!session) {
+        panel.innerHTML = '<div class="empty-state">Sign in to see and manage your published stories.</div>';
+        return;
+      }
+      const mine = await rob13FetchMyStoriesLive();
+      myStoriesCache = mine;
+
+      if (!mine.length) {
+        panel.innerHTML = '<div class="empty-state">You have not published anything yet. Chapters you publish from the writing editor will show up here.</div>';
+        return;
+      }
+      panel.innerHTML = mine.map(s => {
+        const currentManual = s.manualStatus || '';
+        return `
+        <div class="continue-card" style="flex-wrap:wrap;">
+          <div class="continue-cover ${s.cover}">${rob13EscapeHtml(s.title.slice(0,2).toUpperCase())}</div>
+          <div class="continue-info">
+            <h3>${rob13EscapeHtml(s.title)} ${rob13StatusBadgeHtml(s)}</h3>
+            <p>${s.chapters.length} chapter${s.chapters.length === 1 ? '' : 's'} published — last updated ${new Date(s.updatedAt).toLocaleDateString()}</p>
+            <div class="status-controls">
+              <select id="status-select-${s.id}" onchange="onStatusSelectChange('${s.id}')">
+                <option value="" ${currentManual === '' ? 'selected' : ''}>Automatic (Active/Dropped)</option>
+                <option value="completed" ${currentManual === 'completed' ? 'selected' : ''}>🔵 Mark Completed</option>
+                <option value="hiatus" ${currentManual === 'hiatus' ? 'selected' : ''}>🟡 Go on Hiatus</option>
+              </select>
+              <input type="date" id="hiatus-date-${s.id}" value="${s.hiatusReturnDate || ''}" ${currentManual === 'hiatus' ? '' : 'hidden'}>
+              <button type="button" class="secondary-button" onclick="saveStoryStatus('${s.id}')" ${currentManual === '' ? 'hidden' : ''} id="status-save-${s.id}">Save</button>
+            </div>
+            <p class="status-error" id="status-error-${s.id}" hidden></p>
+          </div>
+          <a href="reader.html?id=${encodeURIComponent(s.id)}&chapter=1" class="secondary-button">Read</a>
+          <button type="button" class="cta-button" onclick="goToAddChapter('${s.id}')">Add Chapter</button>
+        </div>`;
+      }).join('');
+    }
+
+    function onStatusSelectChange(storyId) {
+      const select = document.getElementById('status-select-' + storyId);
+      const dateInput = document.getElementById('hiatus-date-' + storyId);
+      const saveBtn = document.getElementById('status-save-' + storyId);
+      const value = select.value;
+      dateInput.hidden = value !== 'hiatus';
+      saveBtn.hidden = value === '';
+      if (value === '') {
+        saveStoryStatus(storyId);
+      }
+    }
+
+    async function saveStoryStatus(storyId) {
+      const select = document.getElementById('status-select-' + storyId);
+      const dateInput = document.getElementById('hiatus-date-' + storyId);
+      const errorEl = document.getElementById('status-error-' + storyId);
+      errorEl.hidden = true;
+
+      const manualStatus = select.value || null;
+      const result = await rob13SetStoryStatusLive(storyId, manualStatus, dateInput.value);
+
+      if (!result.ok) {
+        errorEl.textContent = result.error;
+        errorEl.hidden = false;
+        return;
+      }
+      renderMyStories();
+    }
+
+    function goToAddChapter(storyId) {
+      const story = myStoriesCache.find(s => s.id === storyId);
+      sessionStorage.setItem('rob13_current_story_id', storyId);
+      sessionStorage.setItem('rob13_selected_genres', JSON.stringify(story ? story.genres : []));
+      sessionStorage.setItem('rob13_story_tags', JSON.stringify(story ? story.tags : []));
+      localStorage.removeItem('rob13_draft');
+      window.location.href = 'writing-editor.html';
+    }
+
+    function renderDrafts() {
+      const panel = document.getElementById('panel-drafts');
+      const draft = rob13SafeParse(localStorage.getItem('rob13_draft'), null);
+      if (!draft || !draft.content) {
+        panel.innerHTML = '<div class="empty-state">No drafts saved yet. Anything you write in the editor auto-saves here.</div>';
+        return;
+      }
+      const words = (draft.content.trim().split(/\s+/).filter(Boolean)).length;
+      panel.innerHTML = `
+        <div class="continue-card">
+          <div class="continue-cover cover-cyan">Dr</div>
+          <div class="continue-info">
+            <h3>${rob13EscapeHtml(draft.title || 'Untitled Chapter')}</h3>
+            <p>${words} words — saved locally, not yet published</p>
+          </div>
+          <a href="writing-editor.html" class="secondary-button">Continue Writing</a>
+        </div>`;
+    }
+
+    document.querySelectorAll('.library-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.library-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.library-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+      });
+    });
+
+    renderContinueReading();
+    renderMyStories();
+    renderFavorites();
+    renderDrafts();
+    rob13SyncProfileIntoNavLive();
+  
+</script>
+</body>
+</html>
